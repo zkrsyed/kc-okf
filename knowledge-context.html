@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Knowledge Context Explained</title>
-<meta name="description" content="Knowledge Catalog, Knowledge Studio, the Knowledge Catalog MCP server, kcmd and OKF: what each is, how they fit together, and what our GA4 and Citi Bike POCs showed.">
+<meta name="description" content="The Google Cloud tools for knowledge context (Knowledge Catalog, Knowledge Studio, kcagent, kcmd, OKF, the Knowledge Catalog MCP server): what each is, three ways to put context in, two ways agents read it, and how to choose.">
 <style>
 :root{
   --bg:#fbfaf7;--fg:#1d1f23;--muted:#5d636d;--card:#ffffff;--line:#d9d6cf;--soft:#f1efe9;
@@ -93,9 +93,33 @@ nav.toc{background:var(--card);border:1px solid var(--line);border-radius:10px;p
 nav.toc ol{margin:4px 0;padding-left:22px}
 .more{font-size:.88rem;margin:18px 0 0;padding:8px 12px;border:1px dashed var(--line);border-radius:8px;color:var(--muted)}
 .more a{font-weight:600}
-.theme{position:fixed;top:10px;right:10px;z-index:5;display:flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:2px;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.theme{position:absolute;top:10px;right:10px;z-index:5;display:flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:2px;box-shadow:0 1px 4px rgba(0,0,0,.12)}
 .theme button{font:inherit;font-size:.78rem;background:none;color:var(--muted);border:0;border-radius:999px;padding:4px 10px;cursor:pointer}
 .theme button[aria-pressed="true"]{background:var(--kc);color:var(--bg);font-weight:650}
+.parts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0}
+@media(min-width:620px){.parts{grid-template-columns:repeat(4,1fr)}}
+.parts a{display:block;text-decoration:none;color:var(--fg);background:var(--card);border:1px solid var(--line);border-top:4px solid var(--c);border-radius:10px;padding:8px 10px}
+.parts a span{display:inline-flex;width:22px;height:22px;border-radius:50%;background:var(--c);color:var(--bg);font-weight:700;font-size:.8rem;align-items:center;justify-content:center;margin-right:6px}
+.parts a b{font-size:.95rem}.parts a small{display:block;color:var(--muted);font-size:.78rem;margin-top:2px}
+h2.part{border-top:4px solid var(--c);margin-top:56px}
+h2.part .n{display:inline-flex;width:30px;height:30px;border-radius:50%;background:var(--c);color:var(--bg);align-items:center;justify-content:center;font-size:1rem;font-weight:700;margin-right:10px;vertical-align:2px}
+.tools{display:grid;grid-template-columns:1fr;gap:10px;margin:12px 0}
+@media(min-width:620px){.tools{grid-template-columns:1fr 1fr}}
+.tool{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--c);border-radius:10px;padding:10px 12px;font-size:.9rem}
+.tool>b{font-size:1rem;display:block;margin:2px 0 6px}
+.tool .job{display:inline-block;font-size:.68rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--c)}
+.tool dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 10px}
+.tool dt{color:var(--muted);font-size:.78rem;padding-top:2px;white-space:nowrap}
+.tool dd{margin:0}
+h3.way{font-size:1.2rem;margin:40px 0 8px;padding-left:10px;border-left:5px solid var(--c)}
+.wayjump{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.wayjump a{--c:var(--muted);text-decoration:none;color:var(--fg);border:1px solid var(--line);border-left:4px solid var(--c);border-radius:8px;padding:4px 10px;font-size:.88rem;background:var(--card)}
+.waycard{--c:var(--muted);display:grid;grid-template-columns:1fr;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:.9rem}
+.waycard span{display:block;font-size:.7rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--c)}
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:12px 0;font-size:.92rem}
+details summary{cursor:pointer;font-weight:650;color:var(--muted)}
+details[open] summary{margin-bottom:6px}
+.chips-wrap{margin:12px 0}
 /* svg */
 svg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;fill:var(--fg)}
 svg .t{font-size:12px}
@@ -120,114 +144,133 @@ svg .life{stroke:var(--line);stroke-width:1.5;stroke-dasharray:3 3}
 <body>
 <div class="theme" role="group" aria-label="Theme"><button type="button" data-t="auto">Auto</button><button type="button" data-t="light">☀ Light</button><button type="button" data-t="dark">☾ Dark</button></div>
 <header class="top">
-<h1>Knowledge context: who writes it, where it lives, how it's read</h1>
-<p class="lead">Knowledge Catalog, Knowledge Studio, the Knowledge Catalog MCP server, kcmd and OKF, explained with the GA4 and Citi Bike examples we actually ran. <b>Knowledge context</b> is one thing that steers two audiences: <b>agents</b> (which SQL they write) and <b>people</b> (what they read in the console and what they approve).</p>
-<p class="src">Every claim has a label: <span class="lbl v">verified</span> we ran it and saw it · <span class="lbl d">docs</span> from Google's docs, a spec or a README · <span class="lbl g">guess</span> not checked. Runs: 2026-11-22 to 2026-11-28, Knowledge Studio in Preview, kcmd 0.2.5. This page is the visual overview; the <a href="report.html">detailed report</a> has every step, command and screenshot, and each chapter below links to its part. Two repos: this one (GA4) and <a href="https://github.com/zkrsyed/agent-platform-poc">agent-platform-poc</a> (the agent lessons and Citi Bike).</p>
+<h1>Knowledge context on Google Cloud: the tools, and the ways to use them</h1>
+<p class="lead"><b>Knowledge context</b> is what an agent or a person needs to know about your data: what a column means, which rules apply, how a metric is computed. It steers <b>agents</b> (which SQL they write) and <b>people</b> (what they read and approve). Google gives you several tools for it. Each does one job, and <b>each works without the others</b>.</p>
+
+<nav class="parts" aria-label="Parts of this page">
+<a href="#tools" style="--c:var(--kc)"><span>1</span><b>The toolbox</b><small>what each tool is</small></a>
+<a href="#in" style="--c:var(--st)"><span>2</span><b>Ways in</b><small>3 ways to fill the catalog</small></a>
+<a href="#out" style="--c:var(--mcp)"><span>3</span><b>Ways out</b><small>how agents read it</small></a>
+<a href="#choose" style="--c:var(--fl)"><span>4</span><b>Choose &amp; combine</b><small>which, when, together</small></a>
+</nav>
+
+<p class="src">Labels: <span class="lbl v">verified</span> we ran it and saw it · <span class="lbl d">docs</span> from Google's docs, a spec or a README · <span class="lbl g">guess</span> not checked. Based on hands-on tests, 2026-11-22 to 11-28 (Knowledge Studio in Preview, kcmd 0.2.5) on a GA4 table and a Citi Bike table. Proof sits in the collapsed "What we saw" boxes; every step, command and screenshot is in the <a href="report.html">detailed report</a> and <a href="https://github.com/zkrsyed/agent-platform-poc">agent-platform-poc</a>.</p>
 </header>
 <main>
 
-<nav class="toc" aria-label="Contents"><b>Contents</b>
-<ol start="0">
-<li><a href="#map">The picture in one glance</a></li>
-<li><a href="#words">The words: entry, entry group, aspect, link</a></li>
-<li><a href="#manual">Knowledge Catalog by hand</a></li>
-<li><a href="#mcp">How an agent reads it: the KC MCP server</a></li>
-<li><a href="#studio">Knowledge Studio: the enrichment agent</a></li>
-<li><a href="#aspects">Aspects, the thread through all of it</a></li>
-<li><a href="#okf">OKF and kcmd: context as files</a></li>
-<li><a href="#when">Which to use when</a></li>
-<li><a href="#sources">Sources</a></li>
-</ol></nav>
-
-<!-- ============ 0 MAP ============ -->
-<h2 id="map"><span class="n">0</span>The picture in one glance</h2>
-<p>Google copies every BigQuery table into <b>Knowledge Catalog</b> as a "card". Next to the card you can keep <b>pages</b> written for agents. Several writers fill them, and two kinds of readers use them.</p>
+<!-- ================= PART 1 ================= -->
+<h2 id="tools" class="part" style="--c:var(--kc)"><span class="n">1</span>The toolbox</h2>
+<p>One picture first. Context goes <b>in</b> one of three ways, lives in <b>one</b> catalog, and comes <b>out</b> one of two ways.</p>
 
 <figure>
-<svg viewBox="0 0 360 400" role="img" aria-labelledby="mapT">
-<title id="mapT">Writers (you, kcagent, Studio) fill the BigQuery table, the table card and the context set; people and agents read them through the console, the MCP server, or OKF files</title>
+<svg viewBox="0 0 360 452" role="img" aria-labelledby="flowT">
+<title id="flowT">Three ways in (by hand, Studio, local agent and files) fill Knowledge Catalog; two ways out (live MCP server, files via kcmd pull) serve agents, and people use the console</title>
 <defs>
-<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker>
+<marker id="fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker>
 </defs>
-<text x="4" y="13" class="s b">WRITERS</text>
-<rect x="4" y="20" width="110" height="46" rx="8" class="box"/>
-<text x="59" y="39" text-anchor="middle" class="t b">You, by hand</text>
-<text x="59" y="55" text-anchor="middle" class="s">bq, gcloud, kcmd</text>
-<rect x="125" y="20" width="110" height="46" rx="8" class="box"/>
-<text x="180" y="39" text-anchor="middle" class="t b">kcagent</text>
-<text x="180" y="55" text-anchor="middle" class="s">open source</text>
-<rect x="246" y="20" width="110" height="46" rx="8" class="st"/>
-<text x="301" y="39" text-anchor="middle" class="t b">Studio</text>
-<text x="301" y="55" text-anchor="middle" class="s">hosted by Google</text>
+<text x="4" y="13" class="s b">WAYS IN · any one works alone</text>
+<rect x="4" y="22" width="110" height="98" rx="8" class="box"/>
+<text x="59" y="40" text-anchor="middle" class="t b">A · By hand</text>
+<text x="59" y="60" text-anchor="middle" class="s">BigQuery, console</text>
+<text x="59" y="75" text-anchor="middle" class="s">gcloud aspects</text>
+<text x="59" y="90" text-anchor="middle" class="s">glossary terms</text>
+<text x="59" y="105" text-anchor="middle" class="s">pages: kcmd push</text>
+<rect x="125" y="22" width="110" height="98" rx="8" class="st"/>
+<text x="180" y="40" text-anchor="middle" class="t b">B · Studio</text>
+<text x="180" y="60" text-anchor="middle" class="s">Google-hosted</text>
+<text x="180" y="75" text-anchor="middle" class="s">reads your docs</text>
+<text x="180" y="90" text-anchor="middle" class="s">drafts pages</text>
+<text x="180" y="105" text-anchor="middle" class="s">a person approves</text>
+<rect x="246" y="22" width="110" height="98" rx="8" class="fl"/>
+<text x="301" y="40" text-anchor="middle" class="t b">C · Local agent</text>
+<text x="301" y="55" text-anchor="middle" class="t b">+ files</text>
+<text x="301" y="75" text-anchor="middle" class="s">kcagent or yours</text>
+<text x="301" y="90" text-anchor="middle" class="s">OKF files in git</text>
+<text x="301" y="105" text-anchor="middle" class="s">kcmd push</text>
 
-<rect x="4" y="92" width="110" height="40" rx="8" class="bq"/>
-<text x="59" y="109" text-anchor="middle" class="t b">BigQuery table</text>
-<text x="59" y="124" text-anchor="middle" class="s">holds descriptions</text>
-<line x1="59" y1="66" x2="59" y2="90" class="ar" marker-end="url(#ah)"/>
+<line x1="59" y1="120" x2="59" y2="160" class="ar" marker-end="url(#fa)"/>
+<line x1="180" y1="120" x2="180" y2="160" class="ar st" marker-end="url(#fa)"/>
+<line x1="301" y1="120" x2="301" y2="160" class="ar fl" marker-end="url(#fa)"/>
+<text x="64" y="144" class="s">card + pages</text>
+<text x="185" y="144" class="s">pages only</text>
+<text x="296" y="144" text-anchor="end" class="s">card + pages</text>
 
-<rect x="4" y="150" width="352" height="132" rx="12" class="kc"/>
-<text x="14" y="168" class="t b" style="fill:var(--kc)">Knowledge Catalog</text>
-<rect x="16" y="178" width="148" height="92" rx="8" class="box"/>
-<text x="90" y="197" text-anchor="middle" class="t b">Table card</text>
-<text x="90" y="213" text-anchor="middle" class="s">entry in @bigquery</text>
-<text x="90" y="230" text-anchor="middle" class="s">schema, descriptions,</text>
-<text x="90" y="244" text-anchor="middle" class="s">overview, aspects,</text>
-<text x="90" y="258" text-anchor="middle" class="s">glossary links</text>
-<rect x="196" y="178" width="148" height="92" rx="8" class="box"/>
-<text x="270" y="197" text-anchor="middle" class="t b">Context set</text>
-<text x="270" y="213" text-anchor="middle" class="s">its own entry group</text>
-<text x="270" y="230" text-anchor="middle" class="s">Markdown pages</text>
-<text x="270" y="244" text-anchor="middle" class="s">for agents: rules,</text>
-<text x="270" y="258" text-anchor="middle" class="s">metrics, playbooks</text>
-<line x1="196" y1="224" x2="166" y2="224" class="ar kc dash" marker-end="url(#ah)"/>
-<text x="180" y="218" text-anchor="middle" class="s">link</text>
+<rect x="4" y="162" width="352" height="118" rx="12" class="kc"/>
+<text x="14" y="180" class="t b" style="fill:var(--kc)">Knowledge Catalog · stores it</text>
+<rect x="16" y="190" width="148" height="78" rx="8" class="box"/>
+<text x="90" y="209" text-anchor="middle" class="t b">Table card</text>
+<text x="90" y="226" text-anchor="middle" class="s">made by Google per table:</text>
+<text x="90" y="240" text-anchor="middle" class="s">schema, descriptions,</text>
+<text x="90" y="254" text-anchor="middle" class="s">aspects, glossary links</text>
+<rect x="196" y="190" width="148" height="78" rx="8" class="box"/>
+<text x="270" y="209" text-anchor="middle" class="t b">Context set</text>
+<text x="270" y="226" text-anchor="middle" class="s">pages for agents:</text>
+<text x="270" y="240" text-anchor="middle" class="s">rules, metrics,</text>
+<text x="270" y="254" text-anchor="middle" class="s">playbooks</text>
+<line x1="196" y1="229" x2="166" y2="229" class="ar kc dash" marker-end="url(#fa)"/>
 
-<line x1="59" y1="132" x2="70" y2="176" class="ar" marker-end="url(#ah)"/>
-<text x="76" y="146" class="s">copied by itself</text>
-<path d="M180,66 L180,140 L130,176" class="ar" marker-end="url(#ah)"/>
-<text x="186" y="104" class="s">overview</text>
-<line x1="301" y1="66" x2="290" y2="176" class="ar st" marker-end="url(#ah)"/>
-<text x="300" y="104" class="s">pages</text>
-
-<text x="4" y="310" class="s b">READERS</text>
-<line x1="59" y1="284" x2="59" y2="316" class="ar" marker-end="url(#ah)"/>
-<line x1="180" y1="284" x2="180" y2="316" class="ar mc" marker-end="url(#ah)"/>
-<line x1="301" y1="284" x2="301" y2="316" class="ar fl" marker-end="url(#ah)"/>
-<rect x="4" y="318" width="110" height="60" rx="8" class="box"/>
-<text x="59" y="338" text-anchor="middle" class="t b">People</text>
-<text x="59" y="354" text-anchor="middle" class="s">console, search,</text>
-<text x="59" y="368" text-anchor="middle" class="s">review &amp; approve</text>
-<rect x="125" y="318" width="110" height="60" rx="8" class="mc"/>
-<text x="180" y="338" text-anchor="middle" class="t b">Agent, live</text>
-<text x="180" y="354" text-anchor="middle" class="s">KC MCP server</text>
-<text x="180" y="368" text-anchor="middle" class="s">(Google-hosted)</text>
-<rect x="246" y="318" width="110" height="60" rx="8" class="fl"/>
-<text x="301" y="338" text-anchor="middle" class="t b">Agent, files</text>
-<text x="301" y="354" text-anchor="middle" class="s">kcmd pull → OKF</text>
-<text x="301" y="368" text-anchor="middle" class="s">anywhere, offline</text>
+<text x="4" y="306" class="s b">WAYS OUT · the same for every way in</text>
+<line x1="59" y1="280" x2="59" y2="318" class="ar" marker-end="url(#fa)"/>
+<line x1="180" y1="280" x2="180" y2="318" class="ar mc" marker-end="url(#fa)"/>
+<line x1="301" y1="280" x2="301" y2="318" class="ar fl" marker-end="url(#fa)"/>
+<rect x="4" y="320" width="110" height="58" rx="8" class="box"/>
+<text x="59" y="340" text-anchor="middle" class="t b">People</text>
+<text x="59" y="356" text-anchor="middle" class="s">console, search,</text>
+<text x="59" y="370" text-anchor="middle" class="s">review, approve</text>
+<rect x="125" y="320" width="110" height="58" rx="8" class="mc"/>
+<text x="180" y="340" text-anchor="middle" class="t b">1 · Live</text>
+<text x="180" y="356" text-anchor="middle" class="s">KC MCP server</text>
+<text x="180" y="370" text-anchor="middle" class="s">hosted by Google</text>
+<rect x="246" y="320" width="110" height="58" rx="8" class="fl"/>
+<text x="301" y="340" text-anchor="middle" class="t b">2 · Files</text>
+<text x="301" y="356" text-anchor="middle" class="s">kcmd pull → OKF</text>
+<text x="301" y="370" text-anchor="middle" class="s">anywhere, offline</text>
+<line x1="180" y1="378" x2="220" y2="404" class="ar mc" marker-end="url(#fa)"/>
+<line x1="301" y1="378" x2="262" y2="404" class="ar fl" marker-end="url(#fa)"/>
+<rect x="125" y="406" width="231" height="40" rx="8" class="box"/>
+<text x="240" y="423" text-anchor="middle" class="t b">Your agent</text>
+<text x="240" y="438" text-anchor="middle" class="s">ADK, LangGraph, anything</text>
 </svg>
-<figcaption>The whole story on one picture. "You, by hand" can also write pages with <code>kcmd push</code> (chapter 6). Each arrow is shown in a later chapter with what we saw.</figcaption>
+<figcaption>The whole page in one picture. "Card" = the catalog's record for a table; "pages" = Markdown pages in a context set. Both are explained just below.</figcaption>
 </figure>
 
-<div class="pieces">
-<div class="piece" style="--c:var(--kc)"><b>Knowledge Catalog</b>Google's metadata database: facts <i>about</i> your data. One entry (card) per table, made automatically.</div>
-<div class="piece" style="--c:var(--kc)"><b>Context set</b>A folder of Markdown pages in the catalog, written for agents.</div>
-<div class="piece" style="--c:var(--kc)"><b>Aspect</b>A typed block of fields attached to an entry or to one column.</div>
-<div class="piece" style="--c:var(--st)"><b>Knowledge Studio enrichment</b>A Google-hosted agent that drafts context-set pages from your documents and tests them.</div>
-<div class="piece" style="--c:var(--mcp)"><b>KC MCP server</b>Google's hosted endpoint an agent calls to read (or change) the catalog.</div>
-<div class="piece" style="--c:var(--fl)"><b>kcmd</b>A command-line tool that syncs the catalog with local files: <code>pull</code>, <code>push</code>, <code>mcp</code>.</div>
-<div class="piece" style="--c:var(--fl)"><b>OKF</b>Open Knowledge Format: an open file format for the pages. Markdown plus YAML frontmatter in folders.</div>
-<div class="piece" style="--c:var(--muted)"><b>kcagent</b>Google's open-source sample agent: writes an overview onto a card. You can change its code.</div>
+<h3>The six tools, one job each</h3>
+<div class="tools">
+<div class="tool" style="--c:var(--kc)"><div class="job">stores</div><b>Knowledge Catalog</b>
+<dl><dt>What</dt><dd>Google's metadata database (part of Dataplex): facts <i>about</i> your data, not the data.</dd>
+<dt>Holds</dt><dd>a card per BigQuery table (made automatically), aspects, glossaries, and context sets of pages.</dd>
+<dt>You use it via</dt><dd>console, gcloud, REST API, the MCP server, kcmd.</dd></dl></div>
+
+<div class="tool" style="--c:var(--st)"><div class="job">writes · hosted</div><b>Knowledge Studio enrichment</b>
+<dl><dt>What</dt><dd>A Google-hosted agent that reads your documents and table, drafts pages, tests them on your questions, and asks a person to approve.</dd>
+<dt>Writes to</dt><dd>a context set only: pages + one link to the table.</dd>
+<dt>Status</dt><dd>Preview; set up in the console only (no API for tasks). <span class="lbl v">verified</span></dd></dl></div>
+
+<div class="tool" style="--c:var(--fl)"><div class="job">writes · your code</div><b>kcagent</b>
+<dl><dt>What</dt><dd>Google's open-source <i>sample</i> enrichment agent (in <code>GoogleCloudPlatform/knowledge-catalog</code>). Runs on your machine; you can change it.</dd>
+<dt>Writes to</dt><dd>the table card's overview, through kcmd files.</dd>
+<dt>Status</dt><dd>a sample: needed patches to run. <span class="lbl v">verified</span></dd></dl></div>
+
+<div class="tool" style="--c:var(--fl)"><div class="job">syncs</div><b>kcmd</b>
+<dl><dt>What</dt><dd>Google's "metadata as code" command-line tool. Copies catalog entries to a local folder and back.</dd>
+<dt>Commands</dt><dd><code>init</code>/<code>pull</code> (down), <code>push</code> (up, no review), <code>mcp</code> (serve the local copy).</dd>
+<dt>Status</dt><dd>version 0.2.5, on npm. <span class="lbl v">verified</span></dd></dl></div>
+
+<div class="tool" style="--c:var(--fl)"><div class="job">file format</div><b>OKF (Open Knowledge Format)</b>
+<dl><dt>What</dt><dd>Plain Markdown files with a YAML header, in folders. Any tool or agent can read them; no Google needed.</dd>
+<dt>Used for</dt><dd>keeping context in git, and moving it in and out of the catalog with kcmd.</dd>
+<dt>Status</dt><dd>open spec v0.3; moved out of Google on 2026-11-18. <span class="lbl v">verified</span></dd></dl></div>
+
+<div class="tool" style="--c:var(--mcp)"><div class="job">serves · hosted</div><b>Knowledge Catalog MCP server</b>
+<dl><dt>What</dt><dd>Google's endpoint that agents call to search and read the catalog live (and, if you allow it, change it).</dd>
+<dt>Where</dt><dd><code>https://dataplex.googleapis.com/mcp</code>, 15 tools, uses the caller's Google login.</dd>
+<dt>Status</dt><dd>worked with no extra setup. <span class="lbl v">verified</span></dd></dl></div>
 </div>
 
-<div class="callout"><b>The one idea</b>These are not competing products. Each does one job: the catalog <b>stores</b>, Studio and kcagent <b>write</b>, OKF is the <b>file format</b>, kcmd <b>syncs</b>, the MCP server <b>serves</b>. Before building a tool, find which job it does and look at the Google piece for that job.</div>
+<div class="callout mcp"><b>Two MCP servers with similar names</b><b style="display:inline">KC MCP server</b>: hosted by Google, live, 15 tools. <b style="display:inline"><code>kcmd mcp</code></b>: runs on your machine, 3 tools, serves the local copy from the last pull. <span class="lbl v">verified</span></div>
 
-<p class="more">📄 <b>In the detailed report:</b> <a href="report.html#start">Start here</a>: the two-minute summary of everything we ran.</p>
-
-<!-- ============ 1 WORDS ============ -->
-<h2 id="words"><span class="n">1</span>The words: entry, entry group, aspect, link</h2>
-<p>The catalog has its own vocabulary. Here is how the words nest, with the real names from our GA4 project.</p>
-
+<h3 id="words">The catalog's words</h3>
+<p>Everything in the catalog is an <b>entry</b> inside an <b>entry group</b>, with <b>aspects</b> attached. Here is how they nest, with real names:</p>
 <figure>
 <svg viewBox="0 0 360 452" role="img" aria-labelledby="nestT">
 <title id="nestT">Project contains location us, which holds entry group @bigquery with entries ga4_sample and events, and entry group ga4-merch-context with page entries; a page links to the events entry</title>
@@ -272,7 +315,6 @@ svg .life{stroke:var(--line);stroke-width:1.5;stroke-dasharray:3 3}
 </svg>
 <figcaption>How the pieces nest in our GA4 project after Studio run 1. The dashed arrow is an <b>entry link</b> from Studio's table page to the real table. <span class="lbl v">verified</span> <a class="src" href="https://github.com/zkrsyed/kc-okf/blob/main/results/07-studio-run2/run1-snapshot/summary.md">snapshot</a></figcaption>
 </figure>
-
 <div class="tbl"><table>
 <thead><tr><th>Word</th><th>Plain meaning</th><th>SQL Server analogy</th></tr></thead>
 <tbody>
@@ -283,104 +325,90 @@ svg .life{stroke:var(--line);stroke-width:1.5;stroke-dasharray:3 3}
 <tr><td><b>Aspect</b></td><td>A filled-in block on an entry, or on one column</td><td>an instance; an extended property with a schema</td></tr>
 <tr><td><b>Entry link</b></td><td>A typed link between two entries: <code>reference</code>, <code>definition</code>, <code>synonym</code>, <code>related</code></td><td>a foreign key between metadata rows</td></tr>
 <tr><td><b>Glossary, term</b></td><td>Business words stored as entries and linked to columns</td><td>a data dictionary</td></tr>
-<tr><td><b>Context set</b></td><td>An entry group of pages for agents</td><td>a schema of curated views</td></tr>
+<tr><td><b>Context set</b></td><td>An entry group of Markdown pages for agents</td><td>a schema of curated views</td></tr>
 <tr><td><b>Change request</b></td><td>Proposed changes waiting for a <i>different</i> person to approve</td><td>a pull request</td></tr>
 </tbody></table></div>
-<p class="src">From <a href="https://github.com/zkrsyed/kc-okf/blob/main/docs/concepts.md">docs/concepts.md</a>. The later chapters use these words.</p>
+<p class="more">📄 <b>In the detailed report:</b> <a href="report.html#concepts">Concepts in plain words</a> has more terms with the same analogies.</p>
 
-<p class="more">📄 <b>In the detailed report:</b> <a href="report.html#concepts">Concepts in plain words</a>: more terms (task, run, knowledge signal, tracer fact) with the same analogies.</p>
+<!-- ================= PART 2 ================= -->
+<h2 id="in" class="part" style="--c:var(--st)"><span class="n">2</span>Ways in: three ways to fill the catalog</h2>
+<p>Each way works on its own. You can also mix them on the same table (part 4). Every way is laid out the same: <b>when to pick it</b>, <b>the steps</b>, <b>where it lands</b>, <b>watch out</b>.</p>
+<div class="wayjump"><a href="#way-a">A · By hand</a><a href="#way-b" style="--c:var(--st)">B · Studio</a><a href="#way-c" style="--c:var(--fl)">C · Local agent + files</a></div>
 
-<!-- ============ 2 MANUAL ============ -->
-<h2 id="manual"><span class="n">2</span>Knowledge Catalog by hand</h2>
-<p><b>Before:</b> when a table lands in BigQuery, the card appears by itself with column names and types. Everything else is empty: overview, column descriptions, keys, glossary terms. Catalog search also doesn't find tables in other projects. <span class="lbl v">verified</span> <a class="src" href="https://github.com/zkrsyed/kc-okf/blob/main/results/01-inspect.md">GA4, step 1</a></p>
-<p><b>By hand:</b> we filled every layer ourselves on a fresh <b>Citi Bike</b> table (2017 trips), to see what each layer changes. (On GA4 we never wrote descriptions by hand, so this one example uses Citi Bike.) <span class="lbl v">verified</span> <a class="src" href="https://github.com/zkrsyed/agent-platform-poc/blob/main/results/26-context-layers.md">lesson 26</a></p>
-
+<!-- ---- WAY A ---- -->
+<h3 id="way-a" class="way" style="--c:var(--muted)">A · By hand</h3>
+<div class="waycard">
+<div><span>Pick it when</span>you know exactly what each column means and which rules apply, and you want structured fields that other tools can use.</div>
+<div><span>You need</span>BigQuery and gcloud access; a context set for pages.</div>
+<div><span>Lands in</span>BigQuery (descriptions, views), the table card (aspects, glossary links), a context set (pages).</div>
+</div>
 <ol class="steps">
-<li><b>Column and table descriptions</b>, written <b>in BigQuery</b> with <code>bq update</code>. The card copies them by itself.<div class="where">lands on: BigQuery → table card</div></li>
-<li><b>A custom aspect</b> <code>data-tier</code> (tier + rule) on 3 columns, with <code>gcloud dataplex aspect-types create</code> and <code>entries update</code>.<div class="where">lands on: table card, column level</div></li>
-<li><b>A glossary</b> with 4 terms, <code>usertype</code> linked to "Subscriber" and "Customer". Terms with gcloud; the link in the console (gcloud has no command for links).<div class="where">lands on: glossary entries + a <code>definition</code> entry link</div></li>
-<li><b>3 BigQuery views</b> for the metrics (valid trips, daily ridership, rider mix).<div class="where">lands on: BigQuery</div></li>
-<li><b>5 pages</b> in a context set, written as files and sent with <code>kcmd push</code>. Only 1 is linked to the table.<div class="where">lands on: context set</div></li>
+<li><b>Describe the table and its columns in BigQuery</b> (<code>bq update</code> or the console). The card copies them by itself.</li>
+<li><b>Tag columns with an aspect</b>: create an aspect type once (a blueprint), then attach it to columns (<code>gcloud dataplex aspect-types create</code>, <code>entries update</code>).</li>
+<li><b>Add a glossary</b> of business terms and link them to columns (terms with gcloud; the link in the console).</li>
+<li><b>Make views</b> for metrics, so every agent uses the same formula instead of rewriting it.</li>
+<li><b>Write pages</b> for rules and playbooks as Markdown files and push them into a context set (way C's tools), linking the key page to the table.</li>
 </ol>
-
-<div class="callout"><b>Descriptions belong in BigQuery</b>The card mirrors them, and other tools (Gemini in BigQuery, catalog search) read them. But a <code>CREATE TABLE … AS SELECT</code> copy drops them, so in a workspace where tables get replaced they're fragile. Pages in a context set live apart from the table. <span class="lbl v">verified</span></div>
-
-<p class="more">📄 <b>In the detailed report:</b> <a href="report.html#step-1">Step 1 · Inspect the catalog</a>: the empty GA4 card, with screenshots. The Citi Bike layers are in <a href="https://github.com/zkrsyed/agent-platform-poc/blob/main/results/26-context-layers.md">lesson 26</a> (not in the report).</p>
-
-<!-- ============ 3 MCP ============ -->
-<h2 id="mcp"><span class="n">3</span>How an agent reads it: the KC MCP server</h2>
-<p>The agent here is only a stand-in: a small home-built ADK agent (<a href="https://github.com/zkrsyed/agent-platform-poc/blob/main/agents/ga4_guide/agent.py">ga4_guide</a>). What matters is <b>how it reaches the context</b>. Google hosts an MCP server for the catalog at <code>https://dataplex.googleapis.com/mcp</code>. It worked with our normal Google login; no extra role or setup. <span class="lbl v">verified</span></p>
-
 <figure>
-<svg viewBox="0 0 360 330" role="img" aria-labelledby="seqT">
-<title id="seqT">Sequence: the agent calls search_entries, then lookup_context, through the MCP server, then execute_sql on BigQuery, and answers 2,434 purchases</title>
-<defs><marker id="ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker>
-<marker id="ah3m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--mcp)"/></marker></defs>
-<rect x="4" y="4" width="100" height="40" rx="8" class="box"/><text x="54" y="22" text-anchor="middle" class="t b">ADK agent</text><text x="54" y="37" text-anchor="middle" class="s">Gemini</text>
-<rect x="130" y="4" width="110" height="40" rx="8" class="mc"/><text x="185" y="22" text-anchor="middle" class="t b">KC MCP server</text><text x="185" y="37" text-anchor="middle" class="s">reads the catalog</text>
-<rect x="266" y="4" width="90" height="40" rx="8" class="bq"/><text x="311" y="22" text-anchor="middle" class="t b">BigQuery</text><text x="311" y="37" text-anchor="middle" class="s">BigQuery tools</text>
-<line x1="54" y1="44" x2="54" y2="322" class="life"/><line x1="185" y1="44" x2="185" y2="322" class="life"/><line x1="311" y1="44" x2="311" y2="322" class="life"/>
-<text x="10" y="66" class="s">Q: "How many purchases in December?"</text>
-<line x1="54" y1="84" x2="183" y2="84" class="ar mc" marker-end="url(#ah3m)"/><text x="60" y="79" class="mono b">1 search_entries</text>
-<line x1="185" y1="104" x2="56" y2="104" class="ar dash" marker-end="url(#ah3)"/><text x="64" y="118" class="s">2 hits: the table and its dataset</text>
-<line x1="54" y1="140" x2="183" y2="140" class="ar mc" marker-end="url(#ah3m)"/><text x="60" y="135" class="mono b">2 lookup_context</text>
-<line x1="185" y1="160" x2="56" y2="160" class="ar dash" marker-end="url(#ah3)"/>
-<text x="64" y="174" class="s">~35,500 characters: the card +</text>
-<text x="64" y="187" class="s">Studio's linked pages (with the</text>
-<text x="64" y="200" class="s">partition column and MSC-417 rules)</text>
-<line x1="54" y1="226" x2="309" y2="226" class="ar" marker-end="url(#ah3)"/><text x="60" y="221" class="mono b">3 execute_sql</text><text x="170" y="221" class="s">filtered on event_date_dt</text>
-<line x1="311" y1="246" x2="56" y2="246" class="ar dash" marker-end="url(#ah3)"/><text x="64" y="260" class="s">2,434</text>
-<rect x="10" y="276" width="340" height="40" rx="8" class="box"/>
-<text x="20" y="293" class="t b">Answer: 2,434 purchases</text>
-<text x="20" y="308" class="s">bq query by hand gave the same number</text>
+<svg viewBox="0 0 360 218" role="img" aria-labelledby="aspT">
+<title id="aspT">The aspect type data-tier defines tier (public, internal, personal) and rule; three aspects attach it to birth_year, gender and bikeid</title>
+<defs><marker id="ah5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--kc)"/></marker></defs>
+<rect x="50" y="4" width="260" height="76" rx="8" class="kc"/>
+<text x="180" y="22" text-anchor="middle" class="t b">Aspect type: data-tier</text>
+<text x="180" y="37" text-anchor="middle" class="s">the blueprint (like a class)</text>
+<text x="66" y="56" class="mono">tier: public | internal | personal</text>
+<text x="66" y="71" class="mono">rule: text</text>
+<line x1="130" y1="80" x2="62" y2="116" class="ar kc" marker-end="url(#ah5)"/>
+<line x1="180" y1="80" x2="180" y2="116" class="ar kc" marker-end="url(#ah5)"/>
+<line x1="230" y1="80" x2="298" y2="116" class="ar kc" marker-end="url(#ah5)"/>
+<rect x="4" y="118" width="114" height="92" rx="8" class="box"/>
+<text x="12" y="135" class="mono b" style="font-size:9px">@Schema.birth_year</text>
+<text x="12" y="155" class="t">tier: <tspan class="b">personal</tspan></text>
+<text x="12" y="173" class="s">rule: aggregate only,</text>
+<text x="12" y="187" class="s">groups of 100+ trips</text>
+<rect x="123" y="118" width="114" height="92" rx="8" class="box"/>
+<text x="131" y="135" class="mono b" style="font-size:9px">@Schema.gender</text>
+<text x="131" y="155" class="t">tier: <tspan class="b">personal</tspan></text>
+<text x="131" y="173" class="s">rule: aggregate only,</text>
+<text x="131" y="187" class="s">groups of 100+ trips</text>
+<rect x="242" y="118" width="114" height="92" rx="8" class="box"/>
+<text x="250" y="135" class="mono b" style="font-size:9px">@Schema.bikeid</text>
+<text x="250" y="155" class="t">tier: <tspan class="b">internal</tspan></text>
+<text x="250" y="173" class="s">rule: a bike, not a</text>
+<text x="250" y="187" class="s">rider; don't combine</text>
 </svg>
-<figcaption>A real trace on GA4. 5 model calls, 4 tool calls (one more was <code>remember_analyst</code>), 30.8 s. The large lookup stays in the conversation, so the SQL call alone sent ~31,000 input tokens. <span class="lbl v">verified</span> <a class="src" href="https://github.com/zkrsyed/agent-platform-poc/blob/main/results/03-tools-and-mcp.md">lesson 3</a></figcaption>
+<figcaption>The key reads <code>type@path</code>: left of <code>@</code> = which aspect type, right = where on the card; no path = the whole table. One aspect per type per path; writing again replaces it. Created with <code>gcloud dataplex aspect-types create</code>, attached with <code>gcloud dataplex entries update --update-aspects</code>. A <code>global</code> aspect type worked on a <code>us</code> table. <span class="lbl v">verified</span> <a class="src" href="https://github.com/zkrsyed/agent-platform-poc/blob/main/results/26-context-layers.md">lesson 26</a></figcaption>
 </figure>
-
-<h3>The server's 15 tools, and the 3 our agent gets</h3>
-<div class="chips">
-<span class="chip use">search_entries</span><span class="chip use">lookup_context</span><span class="chip use">lookup_entry</span>
-<span class="chip">lookup_entry_links</span><span class="chip">list_entries</span><span class="chip">get_glossary</span><span class="chip">get_operation</span><span class="chip">get_entry_group_iam_policy</span>
-<span class="chip write">create_entry_group</span><span class="chip write">update_entry_group</span><span class="chip write">upsert_entry</span><span class="chip write">upsert_entry_link</span><span class="chip write">delete_entry</span><span class="chip write">delete_entry_link</span><span class="chip write">set_entry_group_iam_policy</span>
-</div>
-<p class="src">Bold = given to the agent through <code>tool_filter</code>. Plain = other read tools. Struck = the 7 that change things. Asked to delete the <code>events</code> entry, the agent said it couldn't and called no tool: <b>the tool you leave out is the guardrail</b>. <span class="lbl v">verified</span></p>
-
-<div class="callout mcp"><b>What one <code>lookup_context</code> call brings</b>
-<b style="display:inline">Brings:</b> the card (names, types, column and table descriptions, overview) + <b>every context-set page linked to that table</b> + the dataset's card.<br>
-<b style="display:inline">Leaves out:</b> custom aspects and glossary links. For those, the agent needs <code>lookup_entry</code>, <code>lookup_entry_links</code> or <code>get_glossary</code>, and an instruction that says when.
-<br><span class="lbl v">verified</span> (Citi Bike for what's left out; GA4 for the linked pages)</div>
-
-<h3>What each hand-built layer added to the lookup (Citi Bike)</h3>
+<div class="callout bad"><b>Watch out</b>
+A table copy (<code>CREATE TABLE … AS SELECT</code>) drops its column descriptions. Aspects and glossary links <b>don't reach an agent's main lookup</b> (part 3); put what agents need every time in descriptions or a linked page. <span class="lbl v">verified</span></div>
+<details><summary>What we saw (Citi Bike table)</summary>
+<p>We added each layer one at a time and measured the agent's lookup (characters returned):</p>
 <div class="bars" role="img" aria-label="Lookup size in characters after each step">
-<div class="bar"><span>1. copy only</span><div class="track"><div class="fill" style="width:49%"></div><span class="val">2,395</span></div></div>
-<div class="bar"><span>2. + column descriptions</span><div class="track"><div class="fill" style="width:87%"></div><span class="val">4,221</span></div></div>
-<div class="bar"><span>3. + table description</span><div class="track"><div class="fill" style="width:90%"></div><span class="val">4,378</span></div></div>
-<div class="bar"><span>4. + aspect</span><div class="track"><div class="fill" style="width:90%"></div><span class="val">no change</span></div></div>
-<div class="bar"><span>5. + glossary terms</span><div class="track"><div class="fill" style="width:90%"></div><span class="val">no change</span></div></div>
-<div class="bar"><span>6. + linked page</span><div class="track"><div class="fill" style="width:100%"></div><span class="val">4,837 (MCP)</span></div></div>
+<div class="bar"><span>copy only</span><div class="track"><div class="fill" style="width:49%"></div><span class="val">2,395</span></div></div>
+<div class="bar"><span>+ column descriptions</span><div class="track"><div class="fill" style="width:87%"></div><span class="val">4,221</span></div></div>
+<div class="bar"><span>+ table description</span><div class="track"><div class="fill" style="width:90%"></div><span class="val">4,378</span></div></div>
+<div class="bar"><span>+ aspect</span><div class="track"><div class="fill" style="width:90%"></div><span class="val">no change</span></div></div>
+<div class="bar"><span>+ glossary terms</span><div class="track"><div class="fill" style="width:90%"></div><span class="val">no change</span></div></div>
+<div class="bar"><span>+ linked page</span><div class="track"><div class="fill" style="width:100%"></div><span class="val">4,837 (MCP)</span></div></div>
 </div>
-<p class="src">Characters returned. Steps 1–3 measured with <code>gcloud dataplex context lookup</code>, which returns the same text plus a ~260-character wrapper (step 3 was 4,118 by MCP). <span class="lbl v">verified</span></p>
+<p>A rule only in a column description ("PERSONAL data: aggregate only") was ignored: the agent answered a per-station, per-day age question. With the same rule also in a linked page and a view, it refused and gave the allowed monthly figure. <span class="lbl v">verified</span> (one run, 4 questions) · <a href="https://github.com/zkrsyed/agent-platform-poc/blob/main/results/26-context-layers.md">lesson 26</a></p>
+<p class="src">First three sizes measured with <code>gcloud dataplex context lookup</code>, which adds a ~260-character wrapper to the same text.</p>
+</details>
+<p class="more">📄 <b>In the detailed report:</b> <a href="report.html#step-1">Step 1</a> shows what a fresh GA4 card holds before any of this (almost nothing). Citi Bike isn't in the report; see <a href="https://github.com/zkrsyed/agent-platform-poc/blob/main/results/26-context-layers.md">lesson 26</a>.</p>
 
-<div class="callout"><b>A rule in a column description was not enough</b>With only descriptions, the agent saw "PERSONAL data: aggregate only" on <code>birth_year</code> and still answered a per-station, per-day age question. With the same rule also in a linked page and a view, it refused and gave the allowed monthly aggregate. <span class="lbl v">verified</span> (one run each, 4 questions)</div>
-
-<p class="more">📄 <b>In the detailed report:</b> The report has no chapter on Google's hosted MCP server (that's <a href="https://github.com/zkrsyed/agent-platform-poc/blob/main/results/03-tools-and-mcp.md">lesson 3</a>). For the other ways an agent reads context (files, kcmd MCP, REST API) see <a href="report.html#context-layer">Where OKF fits</a>.</p>
-
-<!-- ============ 4 STUDIO ============ -->
-<h2 id="studio"><span class="n">4</span>Knowledge Studio: the enrichment agent</h2>
-<p>Instead of writing pages by hand, Studio writes drafts for you. We ran it twice on the GA4 <code>events</code> table.</p>
-
-<h3>How a run works (run 1)</h3>
+<!-- ---- WAY B ---- -->
+<h3 id="way-b" class="way" style="--c:var(--st)">B · Knowledge Studio enrichment</h3>
+<div class="waycard" style="--c:var(--st)">
+<div><span>Pick it when</span>the knowledge sits in team documents (policies, metric definitions, notes) and you want agent-ready pages quickly, tested on your own questions.</div>
+<div><span>You need</span>documents in Cloud Storage (other sources are listed in the console, not tested), the table, optionally test questions with golden SQL, a service account, a context set, and a person to approve.</div>
+<div><span>Lands in</span>a context set only: Markdown pages + 1 link to the table. <b>Nothing on the table card.</b></div>
+</div>
 <ol class="steps st">
-<li><b>Inputs:</b> Google's 8 sample docs + our made-up data policy (in a Cloud Storage bucket), the table, and 12 test questions with golden SQL.<div class="where">set up in the console: a task, a context set, a service account to run as</div></li>
-<li><b>Reads and queries:</b> it read the documents and ran 209 BigQuery jobs (65.2 GB, about USD 0.41, billed to us). It also tried to read query history and got a 403 we couldn't explain.</li>
-<li><b>Drafts pages</b> and <b>scores itself</b> on the 12 questions: 67% before its pages, 100% projected after.</li>
-<li><b>One change request</b> with 9 proposals: root page, 3 index pages, 1 table page, 3 topic pages, 1 entry link.</li>
-<li><b>A person reviews each page</b> and approves or removes it. The author can never approve their own change request: 403, even as project Owner.<div class="where">Studio's request is authored by the service account, so we could approve it</div></li>
-<li><b>Published</b> into the context set. 29 min 12 s, 104,025 tokens (free in Preview).</li>
+<li><b>Set up a task</b> in the console: which table, which documents, which test questions, which context set, run as which service account.</li>
+<li><b>Run it.</b> Studio reads the documents, queries the table, drafts pages, and scores an agent on your questions before and after its pages.</li>
+<li><b>Review the change request</b>, page by page: approve, edit or remove. The author can never approve their own request.</li>
+<li><b>Approved pages are published</b> into the context set, and agents can read them right away (part 3).</li>
 </ol>
-<p class="src"><span class="lbl v">verified</span> <a href="https://github.com/zkrsyed/kc-okf/blob/main/results/03-studio.md">results/03-studio.md</a></p>
-
-<h3>Where it wrote, and where it didn't</h3>
 <figure>
 <svg viewBox="0 0 360 318" role="img" aria-labelledby="whereT">
 <title id="whereT">Studio wrote nothing on the BigQuery table card (0 column descriptions, 0 sensitivity fields, 0 glossary terms) and wrote 7 or 8 pages in the context set, linked to the table</title>
@@ -421,100 +449,36 @@ svg .life{stroke:var(--line);stroke-width:1.5;stroke-dasharray:3 3}
 </svg>
 <figcaption>Both runs, read back through the API after approval. Run 1's page list shown (run 2 merged governance into the table page). <span class="lbl v">verified</span> <a class="src" href="https://github.com/zkrsyed/kc-okf/blob/main/results/07-studio-run2/run2-snapshot/summary.md">run 2 snapshot</a> · Google's docs agree: enrichment doesn't overwrite BigQuery descriptions or create glossary terms <span class="lbl d">docs</span></figcaption>
 </figure>
-
-<div class="callout st"><b>Studio writes pages beside the table, not fields on the table</b>Everything it learned, including column meanings, sensitivity tiers and rules, is Markdown text inside a page. Good for agents and readers; nothing that access rules, masking or catalog search can act on.</div>
-
-<h3>Run 1 vs run 2: one custom instruction added</h3>
-<p>Run 2 used the same inputs plus one instruction: <i>"For every column and nested field … write a description and record its sensitivity tier and whether it is personal data … propose business glossary terms … state each data rule … as its own item."</i></p>
+<div class="callout bad"><b>Watch out</b>
+Studio writes <b>pages beside the table, not fields on it</b>: no column descriptions, sensitivity fields, glossary terms or rule objects, even when the instruction asks for them. Its confidence score measures whether a statement traces to a source, not whether it's right, so the review matters. <span class="lbl v">verified</span> · docs agree it doesn't create glossary terms or overwrite BigQuery descriptions <span class="lbl d">docs</span></div>
+<details><summary>What we saw (GA4, two runs)</summary>
 <div class="tbl"><table>
-<thead><tr><th>Measure</th><th>Run 1</th><th>Run 2</th></tr></thead>
+<thead><tr><th></th><th>Run 1</th><th>Run 2 (+ instruction asking for fields, terms, rules)</th></tr></thead>
 <tbody>
-<tr><td>Column description <b>fields</b></td><td class="zero">0</td><td class="zero">0</td></tr>
-<tr><td>Glossary <b>terms</b> (catalog objects)</td><td class="zero">0</td><td class="zero">0</td></tr>
-<tr><td>Rule <b>objects</b></td><td class="zero">0</td><td class="zero">0</td></tr>
+<tr><td>Column description <b>fields</b> · glossary <b>terms</b> · rule <b>objects</b></td><td class="zero">0 · 0 · 0</td><td class="zero">0 · 0 · 0</td></tr>
 <tr><td>Columns described in prose</td><td>12 of 24</td><td class="good">24 of 24</td></tr>
-<tr><td>Glossary in prose</td><td>4 metric definitions</td><td>5-term section</td></tr>
-<tr><td>Rules in prose</td><td>bullets</td><td>8 numbered rules</td></tr>
-<tr><td>Planted policy facts found</td><td class="good">all, cited</td><td class="good">14 / 14</td></tr>
-<tr><td>SQL code blocks in pages</td><td>2</td><td class="zero">0</td></tr>
-<tr><td>Studio's eval, before → after</td><td>67% → 100%</td><td>50% → 100%</td></tr>
-<tr><td>Time / tokens</td><td>29 min / 104K</td><td>33 min / 108K</td></tr>
+<tr><td>Planted policy facts found, cited</td><td class="good">all</td><td class="good">14 of 14</td></tr>
+<tr><td>Studio's own test, before → after</td><td>67% → 100%</td><td>50% → 100%</td></tr>
+<tr><td>Time · tokens (free in Preview) · BigQuery</td><td>29 min · 104K · ~USD 0.41</td><td>33 min · 108K · ~USD 0.40</td></tr>
+<tr><td>Flaws a reviewer had to catch</td><td>a page that contradicts itself (83% confidence)</td><td>wrong tier for 19 columns (84%); SQL missing</td></tr>
 </tbody></table></div>
-<p><b>The instruction changed how much Studio wrote, not what kind of thing.</b> <span class="lbl v">verified</span> The eval baseline moved from 67% to 50% with identical inputs, so read Studio's before/after as rough. It's graded by an LLM judge. <span class="lbl v">verified</span></p>
+<p>The instruction changed <b>how much</b> Studio wrote, not <b>what kind</b>. Same inputs gave a 67% and a 50% "before" score, so treat its test as rough. With Studio's pages, an outside agent went from 6/15 to 10–12/15 on our questions, and from 0/3 to 3/3 on held-out policy questions. <span class="lbl v">verified</span></p>
+</details>
+<p class="more">📄 <b>In the detailed report:</b> <a href="report.html#step-3">Step 3 · run 1</a> (setup, logs, every proposal, screenshots), <a href="report.html#step-7">Step 7 · run 2</a>, <a href="report.html#step-5">Step 5 · agent test</a>.</p>
 
-<div class="callout bad"><b>What a reviewer had to catch</b>Run 1: the <code>pitfalls</code> page contradicted itself, scored 83% confidence. Run 2: the table page said 19 columns had "no assigned tier" (the policy says C1), at 84%; a "SQL pattern" heading with no SQL. Confidence measures whether a statement traces to a source, not whether it's right. <span class="lbl v">verified</span></div>
-
-<h3>Same MCP server, more context</h3>
-<p>Studio <b>links</b> its table page to the table. So the same <code>lookup_context</code> call from chapter 3 now brings Studio's page along, without any change to the agent.</p>
-<div class="bars" role="img" aria-label="Lookup size and agent tokens, hand-built vs Studio-built">
-<div class="bar"><span>GA4 lookup, 2 linked Studio pages</span><div class="track"><div class="fill st" style="width:100%"></div><span class="val">37,015 chars</span></div></div>
-<div class="bar"><span>Citi Bike lookup, hand-built</span><div class="track"><div class="fill" style="width:13%"></div><span class="val">4,837</span></div></div>
-<div class="bar"><span>Citi Bike lookup, Studio-built</span><div class="track"><div class="fill st" style="width:26%"></div><span class="val">9,787</span></div></div>
+<!-- ---- WAY C ---- -->
+<h3 id="way-c" class="way" style="--c:var(--fl)">C · Local agent + files (kcagent, OKF, kcmd)</h3>
+<div class="waycard" style="--c:var(--fl)">
+<div><span>Pick it when</span>you want to own the code that writes context, review it in git, hand-write playbooks, or build context outside Google and then publish it.</div>
+<div><span>You need</span>kcmd on your machine; a writer: kcagent, your own agent, or a person; a context set.</div>
+<div><span>Lands in</span>wherever the files point: the table card (e.g. its overview) or pages in a context set.</div>
 </div>
-<p>On Citi Bike, both setups got all 4 questions right, but the agent used <b>282K input tokens</b> with Studio's pages vs <b>171K</b> hand-built: a bigger linked page, and the same rules repeated across pages, so it searched and opened more. <span class="lbl v">verified</span> (one run) <a class="src" href="https://github.com/zkrsyed/agent-platform-poc/blob/main/results/26-context-layers.md">lesson 26, part G</a></p>
-
-<h3>Did the pages help?</h3>
-<p>A local agent answered 15 GA4 questions, scored against golden SQL in BigQuery: <b>6/15 with schema only → 10–12/15 with Studio's pages</b>, and the 3 held-out policy questions went from <b>0/3 to 3/3</b>. <span class="lbl v">verified</span> <a class="src" href="https://github.com/zkrsyed/kc-okf/blob/main/results/05-agent.md">step 5</a>, <a class="src" href="https://github.com/zkrsyed/kc-okf/blob/main/results/07-studio-run2.md">step 7</a></p>
-
-<p class="more">📄 <b>In the detailed report:</b> <a href="report.html#step-3">Step 3 · Studio run 1</a> (setup, logs, every proposal, screenshots), <a href="report.html#step-7">Step 7 · Studio run 2</a>, and <a href="report.html#step-5">Step 5 · Agent test</a> (the 15 questions and scores).</p>
-
-<!-- ============ 5 ASPECTS ============ -->
-<h2 id="aspects"><span class="n">5</span>Aspects, the thread through all of it</h2>
-<p>An <b>aspect type</b> is a blueprint. An <b>aspect</b> is one filled-in copy, attached to a table or to one column. Our hand-made example on Citi Bike:</p>
-
-<figure>
-<svg viewBox="0 0 360 218" role="img" aria-labelledby="aspT">
-<title id="aspT">The aspect type data-tier defines tier (public, internal, personal) and rule; three aspects attach it to birth_year, gender and bikeid</title>
-<defs><marker id="ah5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--kc)"/></marker></defs>
-<rect x="50" y="4" width="260" height="76" rx="8" class="kc"/>
-<text x="180" y="22" text-anchor="middle" class="t b">Aspect type: data-tier</text>
-<text x="180" y="37" text-anchor="middle" class="s">the blueprint (like a class)</text>
-<text x="66" y="56" class="mono">tier: public | internal | personal</text>
-<text x="66" y="71" class="mono">rule: text</text>
-<line x1="130" y1="80" x2="62" y2="116" class="ar kc" marker-end="url(#ah5)"/>
-<line x1="180" y1="80" x2="180" y2="116" class="ar kc" marker-end="url(#ah5)"/>
-<line x1="230" y1="80" x2="298" y2="116" class="ar kc" marker-end="url(#ah5)"/>
-<rect x="4" y="118" width="114" height="92" rx="8" class="box"/>
-<text x="12" y="135" class="mono b" style="font-size:9px">@Schema.birth_year</text>
-<text x="12" y="155" class="t">tier: <tspan class="b">personal</tspan></text>
-<text x="12" y="173" class="s">rule: aggregate only,</text>
-<text x="12" y="187" class="s">groups of 100+ trips</text>
-<rect x="123" y="118" width="114" height="92" rx="8" class="box"/>
-<text x="131" y="135" class="mono b" style="font-size:9px">@Schema.gender</text>
-<text x="131" y="155" class="t">tier: <tspan class="b">personal</tspan></text>
-<text x="131" y="173" class="s">rule: aggregate only,</text>
-<text x="131" y="187" class="s">groups of 100+ trips</text>
-<rect x="242" y="118" width="114" height="92" rx="8" class="box"/>
-<text x="250" y="135" class="mono b" style="font-size:9px">@Schema.bikeid</text>
-<text x="250" y="155" class="t">tier: <tspan class="b">internal</tspan></text>
-<text x="250" y="173" class="s">rule: a bike, not a</text>
-<text x="250" y="187" class="s">rider; don't combine</text>
-</svg>
-<figcaption>The key reads <code>type@path</code>: left of <code>@</code> = which aspect type, right = where on the card; no path = the whole table. One aspect per type per path; writing again replaces it. Created with <code>gcloud dataplex aspect-types create</code>, attached with <code>gcloud dataplex entries update --update-aspects</code>. A <code>global</code> aspect type worked on a <code>us</code> table. <span class="lbl v">verified</span> <a class="src" href="https://github.com/zkrsyed/agent-platform-poc/blob/main/results/26-context-layers.md">lesson 26</a></figcaption>
-</figure>
-
-<h3>The aspects we met, and whether an agent's lookup sees them</h3>
-<div class="tbl"><table>
-<thead><tr><th>Aspect</th><th>Who wrote it</th><th>In <code>lookup_context</code>?</th></tr></thead>
-<tbody>
-<tr><td><code>schema</code>, <code>storage</code>, <code>bigquery-table</code></td><td>Google, automatically</td><td>schema yes</td></tr>
-<tr><td><code>overview</code> on the table card</td><td>kcagent (GA4, step 2)</td><td>yes</td></tr>
-<tr><td><code>overview</code> on each page</td><td>Studio; or you with <code>kcmd push</code></td><td>yes, if the page is linked</td></tr>
-<tr><td><code>document</code> on each page</td><td>Studio, <code>kcmd push</code>; required (a page without it failed to push)</td><td>page type only</td></tr>
-<tr><td><code>data-tier</code> (custom)</td><td>us, by hand (Citi Bike)</td><td class="zero">no: needs <code>lookup_entry</code></td></tr>
-<tr><td><code>queries</code> (one sample SQL)</td><td>Studio, on Citi Bike only</td><td>not checked</td></tr>
-</tbody></table></div>
-<p class="src"><span class="lbl v">verified</span> <a href="https://github.com/zkrsyed/kc-okf/blob/main/results/02-kcagent.md">step 2</a>, <a href="https://github.com/zkrsyed/kc-okf/blob/main/results/04-okf.md">step 4</a>, <a href="https://github.com/zkrsyed/agent-platform-poc/blob/main/results/26-context-layers.md">lesson 26</a></p>
-
-<div class="callout"><b>So what are aspects for?</b>Mainly <b>people and governance</b>: the console, search, audits, access rules. What an agent needs on every question belongs in descriptions or a linked page, where <code>lookup_context</code> picks it up. <span class="lbl v">verified</span> on Citi Bike · that this holds in general is a <span class="lbl g">guess</span></div>
-
-<p class="more">📄 <b>In the detailed report:</b> <a href="report.html#concepts">Concepts</a> (aspect, aspect type) and <a href="report.html#step-4">Step 4</a> (the push that failed without the <code>document</code> aspect).</p>
-
-<!-- ============ 6 OKF ============ -->
-<h2 id="okf"><span class="n">6</span>OKF and kcmd: context as files</h2>
-<p><b>OKF (Open Knowledge Format)</b> is plain Markdown files with YAML frontmatter, in folders, with an <code>index.md</code> per folder. <span class="lbl d">docs</span> Google created it and handed it over on 2026-11-18: the old Google repo is deprecated, and the spec (v0.3) now lives at <code>open-knowledge-format/open-knowledge-format</code>. <span class="lbl v">verified</span> The spec has trust fields (<code>generated</code>, <code>verified</code>, <code>sources</code>, footnotes) and a <code>type: Playbook</code>. <span class="lbl d">docs</span></p>
-<p><b>kcmd</b> is Google's "metadata as code" command-line tool (0.2.5). It moves context between the catalog and a local folder, and can write that folder as OKF.</p>
-
+<ol class="steps fl">
+<li><b>Get a local copy</b>: <code>kcmd init</code> + <code>pull</code> writes catalog entries as files. Use <code>--format okf</code> for pages.</li>
+<li><b>Write or generate</b>: kcagent fills in a table's overview from your docs; your own agent or a person writes OKF pages (a page needs the <code>document</code> aspect in its header).</li>
+<li><b>Review in git</b>: diffs, pull requests, rollback.</li>
+<li><b>Publish</b>: <code>kcmd push</code> writes straight to the catalog, <b>no review</b>; or send a change request by API so a second person must approve.</li>
+</ol>
 <figure>
 <svg viewBox="0 0 360 318" role="img" aria-labelledby="kcmdT">
 <title id="kcmdT">kcmd pull copies the context set down to OKF files; kcmd push writes files back with no review and not atomically; a change request is the reviewed route; kcmd mcp serves the local files to an agent</title>
@@ -557,19 +521,75 @@ svg .life{stroke:var(--line);stroke-width:1.5;stroke-dasharray:3 3}
 </svg>
 <figcaption>The kcmd round trip on GA4. <span class="lbl v">verified</span> <a class="src" href="https://github.com/zkrsyed/kc-okf/blob/main/results/04-okf.md">step 4</a></figcaption>
 </figure>
-
+<div class="callout bad"><b>Watch out</b>
+<code>kcmd push</code> skips the catalog's review (anyone with <code>contentEditor</code> can change what agents read) and isn't atomic: a failed page can leave an index pointing at nothing. kcmd's default layout pulls nothing for pages (a 403); use <code>--format okf</code>. kcagent is a sample, not a product. <span class="lbl v">verified</span></div>
+<details><summary>What we saw (GA4)</summary>
 <ul>
-<li><b>Pull:</b> <code>kcmd init --kb kc-okf-poc-261122.us.ga4-merch-context --format okf --pull</code> wrote the pages as files. The default layout (without <code>--format okf</code>) pulled <b>nothing</b>: a 403 on Google's <code>document</code> type. <span class="lbl v">verified</span></li>
-<li><b>Push:</b> we hand-wrote a playbook page and pushed it. It published <b>directly, with no change request</b>: anyone with <code>dataplex.contentEditor</code> can change what agents read. The first push applied 2 of 3 changes (the page lacked the <code>document</code> aspect), so for a while the index pointed at a missing page. <span class="lbl v">verified</span></li>
-<li><b>Reviewed route:</b> <code>requestBatchMetadataChange</code> by API creates a change request; nothing is published until a <i>different</i> person approves. kcmd has no command for it. <span class="lbl v">verified</span></li>
-<li><b><code>kcmd mcp</code></b> serves the <b>local</b> files with 3 tools: <code>list-entries</code>, <code>lookup-entry</code>, <code>modify-entry</code> (a write). The README's <code>pull</code>/<code>push</code> MCP tools don't exist in 0.2.5. <span class="lbl v">verified</span></li>
+<li><b>kcagent</b>: needed 2 patches to run in a new project, has no retry on a 429 quota error, and two identical runs shared 0 sentences. Its SQL examples were valid 8/8 for the table and invalid 8/8 for the dataset. It wrote a ~5,400-character overview onto the real table card, with nothing in the console showing a machine wrote it. <span class="lbl v">verified</span></li>
+<li><b>Hand-written playbook</b> pushed with kcmd: published directly, no change request. First push applied 2 of 3 changes until we added the <code>document</code> aspect. An agent then read it alongside Studio's pages. <span class="lbl v">verified</span></li>
+<li><b>Change request by API</b>: created in state NEW; the author got <code>403 "not authorized to approve their own ChangeRequest"</code>, even as project Owner. <span class="lbl v">verified</span></li>
 </ul>
+</details>
+<p class="more">📄 <b>In the detailed report:</b> <a href="report.html#step-2">Step 2 · kcagent</a>, <a href="report.html#step-2-how">how kcagent works</a>, <a href="report.html#step-4">Step 4 · OKF and playbooks</a>.</p>
 
-<div class="callout mcp"><b>Two different MCP servers, often confused</b>
-<b style="display:inline">KC MCP server</b> (chapter 3): hosted by Google, live, 15 tools, reads the catalog itself.<br>
-<b style="display:inline"><code>kcmd mcp</code></b>: runs on your machine, 3 tools, reads the local snapshot from the last pull. <span class="lbl v">verified</span></div>
+<!-- ================= PART 3 ================= -->
+<h2 id="out" class="part" style="--c:var(--mcp)"><span class="n">3</span>Ways out: how agents read it</h2>
+<p>However the context got in, agents read it the same two ways. People see the same thing in the console.</p>
 
-<h3>What a pulled page looks like</h3>
+<h3 id="out-live" class="way" style="--c:var(--mcp)">1 · Live, through the KC MCP server</h3>
+<div class="waycard" style="--c:var(--mcp)">
+<div><span>Pick it when</span>the agent runs with Google credentials and must see the current, approved context, checked against the caller's permissions.</div>
+<div><span>The agent gets</span>a list of tools; you choose which ones with a filter.</div>
+</div>
+<figure>
+<svg viewBox="0 0 360 330" role="img" aria-labelledby="seqT">
+<title id="seqT">Sequence: the agent calls search_entries, then lookup_context, through the MCP server, then execute_sql on BigQuery, and answers 2,434 purchases</title>
+<defs><marker id="ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker>
+<marker id="ah3m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--mcp)"/></marker></defs>
+<rect x="4" y="4" width="100" height="40" rx="8" class="box"/><text x="54" y="22" text-anchor="middle" class="t b">ADK agent</text><text x="54" y="37" text-anchor="middle" class="s">Gemini</text>
+<rect x="130" y="4" width="110" height="40" rx="8" class="mc"/><text x="185" y="22" text-anchor="middle" class="t b">KC MCP server</text><text x="185" y="37" text-anchor="middle" class="s">reads the catalog</text>
+<rect x="266" y="4" width="90" height="40" rx="8" class="bq"/><text x="311" y="22" text-anchor="middle" class="t b">BigQuery</text><text x="311" y="37" text-anchor="middle" class="s">BigQuery tools</text>
+<line x1="54" y1="44" x2="54" y2="322" class="life"/><line x1="185" y1="44" x2="185" y2="322" class="life"/><line x1="311" y1="44" x2="311" y2="322" class="life"/>
+<text x="10" y="66" class="s">Q: "How many purchases in December?"</text>
+<line x1="54" y1="84" x2="183" y2="84" class="ar mc" marker-end="url(#ah3m)"/><text x="60" y="79" class="mono b">1 search_entries</text>
+<line x1="185" y1="104" x2="56" y2="104" class="ar dash" marker-end="url(#ah3)"/><text x="64" y="118" class="s">2 hits: the table and its dataset</text>
+<line x1="54" y1="140" x2="183" y2="140" class="ar mc" marker-end="url(#ah3m)"/><text x="60" y="135" class="mono b">2 lookup_context</text>
+<line x1="185" y1="160" x2="56" y2="160" class="ar dash" marker-end="url(#ah3)"/>
+<text x="64" y="174" class="s">~35,500 characters: the card +</text>
+<text x="64" y="187" class="s">Studio's linked pages (with the</text>
+<text x="64" y="200" class="s">partition column and MSC-417 rules)</text>
+<line x1="54" y1="226" x2="309" y2="226" class="ar" marker-end="url(#ah3)"/><text x="60" y="221" class="mono b">3 execute_sql</text><text x="170" y="221" class="s">filtered on event_date_dt</text>
+<line x1="311" y1="246" x2="56" y2="246" class="ar dash" marker-end="url(#ah3)"/><text x="64" y="260" class="s">2,434</text>
+<rect x="10" y="276" width="340" height="40" rx="8" class="box"/>
+<text x="20" y="293" class="t b">Answer: 2,434 purchases</text>
+<text x="20" y="308" class="s">bq query by hand gave the same number</text>
+</svg>
+<figcaption>A real trace on GA4. 5 model calls, 4 tool calls (one more was <code>remember_analyst</code>), 30.8 s. The large lookup stays in the conversation, so the SQL call alone sent ~31,000 input tokens. <span class="lbl v">verified</span> <a class="src" href="https://github.com/zkrsyed/agent-platform-poc/blob/main/results/03-tools-and-mcp.md">lesson 3</a></figcaption>
+</figure>
+<div class="chips-wrap"><p><b>The 15 tools.</b> Highlighted = the 3 a question-answering agent needs. Struck = the 7 that change things; leave them out and the agent can't delete anything. <span class="lbl v">verified</span></p>
+<div class="chips">
+<span class="chip use">search_entries</span><span class="chip use">lookup_context</span><span class="chip use">lookup_entry</span>
+<span class="chip">lookup_entry_links</span><span class="chip">list_entries</span><span class="chip">get_glossary</span><span class="chip">get_operation</span><span class="chip">get_entry_group_iam_policy</span>
+<span class="chip write">create_entry_group</span><span class="chip write">update_entry_group</span><span class="chip write">upsert_entry</span><span class="chip write">upsert_entry_link</span><span class="chip write">delete_entry</span><span class="chip write">delete_entry_link</span><span class="chip write">set_entry_group_iam_policy</span>
+</div></div>
+<div class="callout mcp"><b>What one <code>lookup_context</code> call brings</b>
+<b style="display:inline">Brings:</b> the table card (names, types, descriptions, overview) + <b>every context-set page linked to that table</b> + the dataset's card.<br>
+<b style="display:inline">Leaves out:</b> custom aspects and glossary links. For those the agent needs <code>lookup_entry</code>, <code>lookup_entry_links</code> or <code>get_glossary</code>, and an instruction saying when. <span class="lbl v">verified</span></div>
+<details><summary>What we saw: lookups grow with linked pages</summary>
+<div class="bars" role="img" aria-label="Lookup size, hand-built vs Studio-built">
+<div class="bar"><span>GA4, 2 linked Studio pages</span><div class="track"><div class="fill st" style="width:100%"></div><span class="val">37,015 chars</span></div></div>
+<div class="bar"><span>Citi Bike, built by hand</span><div class="track"><div class="fill" style="width:13%"></div><span class="val">4,837</span></div></div>
+<div class="bar"><span>Citi Bike, built by Studio</span><div class="track"><div class="fill st" style="width:26%"></div><span class="val">9,787</span></div></div>
+</div>
+<p>The lookup stays in the conversation, so it's re-sent on every later model call. On Citi Bike both versions got all 4 questions right, but the agent used 282K input tokens with Studio's pages vs 171K with the hand-built ones. <span class="lbl v">verified</span> (one run) · <a href="https://github.com/zkrsyed/agent-platform-poc/blob/main/results/03-tools-and-mcp.md">lesson 3</a>, <a href="https://github.com/zkrsyed/agent-platform-poc/blob/main/results/26-context-layers.md">lesson 26</a></p>
+</details>
+
+<h3 id="out-files" class="way" style="--c:var(--fl)">2 · As files: kcmd pull → OKF</h3>
+<div class="waycard" style="--c:var(--fl)">
+<div><span>Pick it when</span>the agent runs outside Google, offline, or on a schedule, or you want the context in git.</div>
+<div><span>The agent gets</span>a folder of Markdown files. It reads them directly, through <code>kcmd mcp</code>, or through your own small MCP server.</div>
+</div>
+<p><code>kcmd init --kb &lt;project&gt;.&lt;location&gt;.&lt;context-set&gt; --format okf --pull</code> gives you this:</p>
 <pre><code>bundle/
 ├ agents.md                 ← root page (not index.md)
 ├ assets.md                 ← index page, next to its folder
@@ -592,64 +612,73 @@ x-kcmd:
 ---
 # Pitfalls that silently produce wrong answers
 …  cites sources as [1], [2] …</code></pre>
-<p class="src">Studio run 2, pulled with kcmd. <a href="https://github.com/zkrsyed/kc-okf/blob/main/results/07-studio-run2/kcmd-okf/bundle/documents/pitfalls.md">the file</a> <span class="lbl v">verified</span></p>
-
-<h3>Is Google's export real OKF?</h3>
 <div class="tbl"><table>
-<thead><tr><th>OKF v0.3 field</th><th>In KC's export</th></tr></thead>
+<thead><tr><th>OKF v0.3 field</th><th>In Google's export?</th></tr></thead>
 <tbody>
-<tr><td><code>type</code> (the only required field)</td><td class="good">yes, 8/8</td></tr>
+<tr><td><code>type</code> (the only required one)</td><td class="good">yes</td></tr>
 <tr><td><code>title</code>, <code>description</code></td><td class="zero">no</td></tr>
-<tr><td><code>generated</code>, <code>verified</code>, <code>sources</code></td><td class="zero">no (the Studio job sits in <code>x-kcmd</code>)</td></tr>
+<tr><td><code>generated</code>, <code>verified</code>, <code>sources</code> (trust)</td><td class="zero">no</td></tr>
 <tr><td><code>index.md</code>, footnote citations</td><td class="zero">no: <code>agents.md</code> root, <code>[n]</code> lists</td></tr>
 </tbody></table></div>
-<p><b>Loosely.</b> It parses, but an OKF reader sees every page as "unverified", even after a person approved it in Studio: the approval isn't written into the file. <span class="lbl v">verified</span> (fields) · the effect on readers is <span class="lbl d">docs</span></p>
+<div class="callout bad"><b>Watch out</b>Files are as fresh as the last pull. And because the approval isn't written into the files, a strict OKF reader treats every page as "unverified", even after a person approved it. <span class="lbl v">verified</span> (fields) · effect on readers <span class="lbl d">docs</span></div>
+<details><summary>What we saw: files vs MCP</summary>
+<p>Same agent, same 15 GA4 questions: schema only 6/15; Studio's pages as files 10/15 and 12/15; through <code>kcmd mcp</code> 12/15 and 12/15. Files and MCP were equally accurate; MCP used about 3× the tokens in one test and 1.25× in the other. Our own OKF MCP server (3 tools: <code>list_pages</code>, <code>get_page</code>, <code>search_pages</code>) reads the catalog live instead of files, because a copy drifts. <span class="lbl v">verified</span> · <a href="https://github.com/zkrsyed/agent-platform-poc/blob/main/results/05-own-mcp-server.md">lesson 5</a></p>
+</details>
+<p class="more">📄 <b>In the detailed report:</b> <a href="report.html#context-layer">Where OKF fits</a> (all the ways an outside agent reads context), <a href="report.html#step-5">Step 5 · agent test</a>. The hosted MCP server is in <a href="https://github.com/zkrsyed/agent-platform-poc/blob/main/results/03-tools-and-mcp.md">lesson 3</a>, not the report.</p>
 
-<h3>When OKF is the right path: outside Google, or owning the writer</h3>
-<ol class="steps fl">
-<li><b>Write context without Studio:</b> Google's open-source <b>kcagent</b> drafts an overview per entry, and you can change its code. Our runs: it needed 2 patches to start, has no retry on a 429, two identical runs shared 0 sentences, and its SQL was valid 8/8 for the table but 0/8 for the dataset. It writes through kcmd onto the real table card. <span class="lbl v">verified</span> <a class="src" href="https://github.com/zkrsyed/kc-okf/blob/main/results/02-kcagent.md">step 2</a></li>
-<li><b>Export as OKF:</b> <code>kcmd pull --format okf</code> into a git repo. <span class="lbl v">verified</span></li>
-<li><b>Serve to any agent:</b> read the files directly (GA4: 10/15 and 12/15), through <code>kcmd mcp</code> (12/15), or through <b>your own OKF MCP server</b>: ours has 3 tools, <code>list_pages</code>, <code>get_page</code>, <code>search_pages</code>. <span class="lbl v">verified</span> <a class="src" href="https://github.com/zkrsyed/agent-platform-poc/blob/main/results/05-own-mcp-server.md">lesson 5</a></li>
-<li><b>Send hand-written pages back:</b> <code>kcmd push</code> if git pull requests are your review, or a change request if the catalog must enforce it. <span class="lbl v">verified</span></li>
-</ol>
-<p class="src">Our lesson-5 server reads the catalog <b>live</b>, not files, because a copy drifts once someone approves a change <span class="lbl v">verified</span>. A files-backed version would be a small change <span class="lbl g">guess</span>. Files vs MCP: same accuracy; MCP used about 3× the tokens in step 5 and about 1.25× in step 7 <span class="lbl v">verified</span>.</p>
+<!-- ================= PART 4 ================= -->
+<h2 id="choose" class="part" style="--c:var(--fl)"><span class="n">4</span>Choose &amp; combine</h2>
 
-<p class="more">📄 <b>In the detailed report:</b> <a href="report.html#step-4">Step 4 · OKF and playbooks</a>, <a href="report.html#context-layer">Where OKF fits</a>, <a href="report.html#step-2">Step 2 · kcagent</a> and <a href="report.html#step-2-how">how kcagent works</a>.</p>
+<h3>They don't depend on each other</h3>
+<div class="tbl"><table>
+<thead><tr><th>Tool</th><th>Needs</th><th>Doesn't need</th></tr></thead>
+<tbody>
+<tr><td>Studio</td><td>the catalog</td><td>kcmd, OKF, kcagent</td></tr>
+<tr><td>KC MCP server</td><td>the catalog</td><td>Studio, kcmd, OKF</td></tr>
+<tr><td>kcmd</td><td>the catalog</td><td>Studio</td></tr>
+<tr><td>kcagent</td><td>kcmd (to read and write entries), a model</td><td>Studio</td></tr>
+<tr><td>OKF</td><td>nothing: it's files</td><td>anything from Google</td></tr>
+</tbody></table></div>
 
-<!-- ============ 7 WHEN ============ -->
-<h2 id="when"><span class="n">7</span>Which to use when</h2>
+<h3>Mixes we actually ran</h3>
+<ul class="mixes">
+<li><b>Studio pages + a hand-written playbook</b> (way B + way C) in one context set; the agent read both. <span class="lbl v">verified</span></li>
+<li><b>kcagent's overview on the table card + Studio's pages beside it</b> (way C + way B) on the same GA4 table. <span class="lbl v">verified</span></li>
+<li><b>Studio's pages pulled out as OKF</b> and read by an agent outside Google (way B + files out). <span class="lbl v">verified</span></li>
+<li><b>Descriptions and aspects by hand + Studio for pages</b> (way A + way B) on one table: likely the best split, not yet tried on one table. <span class="lbl g">guess</span></li>
+</ul>
+
+<h3>Which to use when</h3>
 <div class="tbl"><table>
 <thead><tr><th>I want to…</th><th>Use</th><th>Don't expect</th></tr></thead>
 <tbody>
-<tr><td>describe columns, mark sensitive ones</td><td>BigQuery descriptions + custom aspects, by hand or your own pipeline</td><td>Studio to do it (0 fields in 3 runs)</td></tr>
-<tr><td>turn team documents into agent pages</td><td><b>Studio</b> (or kcagent if you must own the code)</td><td>structured fields, exact SQL, a flaw-free draft</td></tr>
-<tr><td>let a GCP agent read current, permission-checked context</td><td><b>KC MCP server</b>, with a short <code>tool_filter</code></td><td>small token bills: linked pages come with every lookup</td></tr>
-<tr><td>use the context outside Google, offline, or reviewed in git</td><td><b>kcmd pull → OKF</b> files; read directly, <code>kcmd mcp</code>, or your own MCP server</td><td>freshness between pulls; full OKF trust fields</td></tr>
-<tr><td>add hand-written playbooks</td><td><code>kcmd push</code> (git is the review) or a change request (catalog enforces review)</td><td>atomic pushes; a review on <code>kcmd push</code></td></tr>
-<tr><td>a business glossary agents use</td><td>glossary + entry links, and tell the agent to call <code>get_glossary</code>; or put meanings in descriptions or pages</td><td><code>lookup_context</code> to include glossary links</td></tr>
+<tr><td>describe columns, mark sensitive ones</td><td><b>A</b>: BigQuery descriptions + custom aspects</td><td>Studio to do it (0 fields in 3 runs)</td></tr>
+<tr><td>turn team documents into agent pages</td><td><b>B</b>: Studio (or <b>C</b> with kcagent if you must own the code)</td><td>structured fields, exact SQL, a flaw-free draft</td></tr>
+<tr><td>keep context in git, hand-write playbooks</td><td><b>C</b>: OKF files + kcmd push, or a change request</td><td>a review on <code>kcmd push</code>; atomic pushes</td></tr>
+<tr><td>a GCP agent that reads current, permission-checked context</td><td><b>Live</b>: KC MCP server with a short tool filter</td><td>small token bills: linked pages come with every lookup</td></tr>
+<tr><td>an agent outside Google or offline</td><td><b>Files</b>: kcmd pull → OKF</td><td>freshness between pulls; OKF trust fields</td></tr>
+<tr><td>a business glossary agents use</td><td><b>A</b>: glossary + links, and tell the agent to call <code>get_glossary</code>; or put meanings in descriptions or pages</td><td><code>lookup_context</code> to include glossary links</td></tr>
 </tbody></table></div>
 
-<h3>Before you build it</h3>
+<h3>Before you build your own</h3>
 <div class="tbl"><table>
-<thead><tr><th>Custom tool</th><th>What already exists</th><th>The real gap</th></tr></thead>
+<thead><tr><th>If you're building…</th><th>Already exists</th><th>The real gap</th></tr></thead>
 <tbody>
-<tr><td>An OKF viewer</td><td>OKF is plain Markdown; any Markdown viewer reads it, and the console shows the same pages</td><td>KC's export has no titles, descriptions or trust fields to show</td></tr>
-<tr><td>A local "knowledge catalog engine"</td><td><code>kcmd pull</code> + <code>kcmd mcp</code>, or the hosted KC MCP server</td><td>kcmd 0.2.5 rough edges (default layout 403, no atomic push)</td></tr>
-<tr><td>An app with its own database feeding glossaries into KC</td><td>Glossary and entry-link APIs; the MCP server's <code>upsert_entry_link</code> and <code>get_glossary</code></td><td><code>lookup_context</code> doesn't pass glossary links to agents; not tested from an app</td></tr>
-<tr><td>A context-writing agent</td><td>Studio (hosted, with eval and review) and kcagent (open source)</td><td>Structured output: neither filled column fields or glossary terms for us</td></tr>
+<tr><td>an OKF viewer</td><td>OKF is plain Markdown; any Markdown viewer reads it, and the console shows the same pages</td><td>Google's export has no titles, descriptions or trust fields to show</td></tr>
+<tr><td>a local "knowledge catalog engine"</td><td><code>kcmd pull</code> + <code>kcmd mcp</code>, or the hosted KC MCP server</td><td>kcmd 0.2.5 rough edges (default layout 403, no atomic push)</td></tr>
+<tr><td>an app feeding glossaries into the catalog</td><td>glossary and entry-link APIs; the MCP server's <code>upsert_entry_link</code>, <code>get_glossary</code></td><td><code>lookup_context</code> doesn't pass glossary links to agents; not tested from an app</td></tr>
+<tr><td>a context-writing agent</td><td>Studio (hosted, with tests and review) and kcagent (open source)</td><td>structured output: neither filled column fields or glossary terms for us</td></tr>
 </tbody></table></div>
-<p class="src">The left column describes kinds of tools; the right column is what this POC observed. Nothing here covers lineage or many tables.</p>
-
 <p class="more">📄 <b>In the detailed report:</b> <a href="report.html#step-6">Step 6 · Verdict</a>: capability by capability, plus a checklist for comparing with a home-built context agent.</p>
 
-<!-- ============ SOURCES ============ -->
-<h2 id="sources"><span class="n">8</span>Sources</h2>
+<h2 id="sources">Sources</h2>
 <ul>
-<li>This repo (GA4): <a href="https://github.com/zkrsyed/kc-okf/blob/main/AGENTS.md">AGENTS.md</a> (all facts and IDs), <a href="https://github.com/zkrsyed/kc-okf/blob/main/results/01-inspect.md">step 1 raw catalog</a>, <a href="https://github.com/zkrsyed/kc-okf/blob/main/results/02-kcagent.md">step 2 kcagent</a>, <a href="https://github.com/zkrsyed/kc-okf/blob/main/results/03-studio.md">step 3 Studio run 1</a>, <a href="https://github.com/zkrsyed/kc-okf/blob/main/results/04-okf.md">step 4 OKF and kcmd</a>, <a href="https://github.com/zkrsyed/kc-okf/blob/main/results/05-agent.md">step 5 agent test</a>, <a href="https://github.com/zkrsyed/kc-okf/blob/main/results/07-studio-run2.md">step 7 Studio run 2</a>, <a href="https://github.com/zkrsyed/kc-okf/blob/main/results/03-studio/kcmd-mcp-probe.md">kcmd MCP probe</a>, <a href="https://github.com/zkrsyed/kc-okf/blob/main/docs/concepts.md">concepts</a>, <a href="report.html">the full report</a>.</li>
-<li>agent-platform-poc: <a href="https://github.com/zkrsyed/agent-platform-poc/blob/main/results/03-tools-and-mcp.md">lesson 3, KC MCP server</a>, <a href="https://github.com/zkrsyed/agent-platform-poc/blob/main/results/05-own-mcp-server.md">lesson 5, our OKF MCP server</a>, <a href="https://github.com/zkrsyed/agent-platform-poc/blob/main/results/26-context-layers.md">lesson 26, context layers (Citi Bike)</a>, <a href="https://github.com/zkrsyed/agent-platform-poc/blob/main/agents/ga4_guide/agent.py">the agent's tool_filter</a>.</li>
+<li>This repo (GA4): <a href="report.html">the detailed report</a>, <a href="https://github.com/zkrsyed/kc-okf/blob/main/AGENTS.md">AGENTS.md</a> (all facts and IDs), <a href="https://github.com/zkrsyed/kc-okf/blob/main/results/02-kcagent.md">kcagent</a>, <a href="https://github.com/zkrsyed/kc-okf/blob/main/results/03-studio.md">Studio run 1</a>, <a href="https://github.com/zkrsyed/kc-okf/blob/main/results/04-okf.md">OKF and kcmd</a>, <a href="https://github.com/zkrsyed/kc-okf/blob/main/results/05-agent.md">agent test</a>, <a href="https://github.com/zkrsyed/kc-okf/blob/main/results/07-studio-run2.md">Studio run 2</a>, <a href="https://github.com/zkrsyed/kc-okf/blob/main/results/03-studio/kcmd-mcp-probe.md">kcmd MCP probe</a>.</li>
+<li>agent-platform-poc: <a href="https://github.com/zkrsyed/agent-platform-poc/blob/main/results/03-tools-and-mcp.md">lesson 3, KC MCP server</a>, <a href="https://github.com/zkrsyed/agent-platform-poc/blob/main/results/05-own-mcp-server.md">lesson 5, own OKF MCP server</a>, <a href="https://github.com/zkrsyed/agent-platform-poc/blob/main/results/26-context-layers.md">lesson 26, context layers (Citi Bike)</a>, <a href="https://github.com/zkrsyed/agent-platform-poc/blob/main/agents/ga4_guide/agent.py">the agent's tool filter</a>.</li>
 </ul>
 <p class="src">Caveats: one or two runs each, one GA4 table (public, obfuscated) and one Citi Bike table. Studio is in Preview and changes week to week.</p>
 </main>
+
 <script>
 (function(){
   var r=document.documentElement,k='kc-theme',bs=document.querySelectorAll('.theme button');
