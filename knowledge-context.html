@@ -129,6 +129,32 @@ details{background:var(--card);border:1px solid var(--line);border-radius:10px;p
 details summary{cursor:pointer;font-weight:650;color:var(--muted)}
 details[open] summary{margin-bottom:6px}
 .chips-wrap{margin:12px 0}
+/* step viewer */
+.fh{font-size:1rem;margin:22px 0 8px}
+.fview{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin:12px 0}
+.ftabs{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.ftabs button{font:inherit;font-size:.82rem;display:flex;align-items:center;gap:6px;background:var(--soft);color:var(--fg);border:1px solid var(--line);border-radius:999px;padding:4px 10px 4px 4px;cursor:pointer}
+.ftabs button span{display:inline-flex;width:20px;height:20px;border-radius:50%;background:var(--line);color:var(--fg);font-size:.72rem;font-weight:700;align-items:center;justify-content:center}
+.ftabs button[aria-selected="true"]{border-color:var(--st);background:var(--st-soft);font-weight:650}
+.ftabs button[aria-selected="true"] span{background:var(--st);color:var(--bg)}
+.fpanel{margin:0;padding:0;border:0;background:none;display:grid;grid-template-columns:1fr;gap:12px;align-items:start}
+@media(min-width:900px){.fpanel{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}}
+.fview.js .fpanel{display:none}.fview.js .fpanel.on{display:grid}
+.fview:not(.js) .fpanel+.fpanel{margin-top:16px}
+.fimg{display:block;background:#1f2329;border-radius:8px;border:1px solid var(--line);overflow:hidden}
+.fimg img{display:block;width:100%;height:auto;max-height:380px;object-fit:contain;margin:0 auto}
+.fpanel figcaption{font-size:.95rem;color:var(--fg);margin:0}
+.fpanel figcaption>b{display:block;margin-bottom:4px}
+.fpanel figcaption p{margin:0}
+.fnav{display:none;align-items:center;justify-content:space-between;margin-top:10px}
+.fview.js .fnav{display:flex}
+.fnav button{font:inherit;font-size:.85rem;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:5px 12px;cursor:pointer}
+.fnav button:disabled{opacity:.4;cursor:default}
+.fpos{font-size:.8rem;color:var(--muted)}
+.extsrc{display:grid;grid-template-columns:1fr;gap:14px;background:var(--st-soft);border:1px solid var(--st);border-radius:12px;padding:12px;margin:14px 0}
+@media(min-width:900px){.extsrc{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.extsrc .fimg img{max-height:320px}
+.extsrc p{margin:6px 0}
 /* svg */
 figure.wide{overflow-x:auto}
 figure.wide svg{max-width:none;min-width:860px}
@@ -443,12 +469,25 @@ A table copy (<code>CREATE TABLE … AS SELECT</code>) drops its column descript
 <div><span>You need</span>a source (see above), the table, optionally test questions with golden SQL, a service account, a context set, and a person to approve.</div>
 <div><span>Lands in</span>a context set only: Markdown pages + 1 link to the table. <b>Nothing on the table card.</b></div>
 </div>
-<ol class="steps st">
-<li><b>Set up a task</b> in the console (Google Cloud web UI): which table, which documents, which test questions, which context set, run as which service account.</li>
-<li><b>Run it.</b> Studio reads the documents, queries the table, drafts pages, and scores an agent on your questions before and after its pages.</li>
-<li><b>Review the change request</b>, page by page: approve, edit or remove. The author can never approve their own request.</li>
-<li><b>Approved pages are published</b> into the context set, and agents can read them right away (part 4).</li>
-</ol>
+<div class="extsrc">
+<a class="fimg" href="docs/screenshots/explainer/s4-external-sources.webp"><img src="docs/screenshots/explainer/s4-external-sources.webp" alt="Studio's external sources: Google Workspace, Atlassian, GitHub, Microsoft SharePoint, each with a Set up button" loading="lazy"></a>
+<div><b>Why the external sources matter</b>
+<p>Most team knowledge lives in Drive, Docs, Sheets, Slides, Confluence, Jira and GitHub, not in a storage bucket. Studio's task setup offers a <b>Set up</b> button for each of them. <span class="lbl v">verified</span></p>
+<p>If they work as the screen says, Studio reads your knowledge <b>where it already lives</b>: no export step, and a scheduled run could pick up edits to a Doc or a wiki page. That would make keeping agent context fresh much cheaper. <span class="lbl g">guess</span></p>
+<p><b>Not tried yet</b>: we don't know what they read, how access is granted, or how they handle permissions. It's the next thing worth testing.</p></div>
+</div>
+<h4 class="fh">Setting up a Studio task, step by step <span class="lbl v">verified</span></h4>
+<div class="fview" id="flow-setup" aria-label="Studio setup, step by step">
+<ol class="ftabs"><li><button type="button" data-i="0"><span>1</span>Create a context set</button></li><li><button type="button" data-i="1"><span>2</span>Name the task</button></li><li><button type="button" data-i="2"><span>3</span>Choose what to enrich and read</button></li><li><button type="button" data-i="3"><span>4</span>Connect external sources</button></li><li><button type="button" data-i="4"><span>5</span>Add a test and choose publishing</button></li><li><button type="button" data-i="5"><span>6</span>Choose who it runs as</button></li><li><button type="button" data-i="6"><span>7</span>Wait for review</button></li></ol>
+<figure class="fpanel" data-i="0"><a class="fimg" href="docs/screenshots/explainer/s1-create-context-set.webp"><img src="docs/screenshots/explainer/s1-create-context-set.webp" alt="Create context set panel: display name, context set id, description, location us-central1 (cannot be changed later)" loading="lazy"></a><figcaption><b>Step 1 of 7 · Create a context set</b><p>The folder Studio writes into. A name, an id and a location you can't change later. The default is <code>us-central1</code>; we chose <code>us</code> to match the data. A project Owner still needed the Dataplex Content Editor role to open it. <span class="lbl v">verified</span></p></figcaption></figure>
+<figure class="fpanel" data-i="1"><a class="fimg" href="docs/screenshots/explainer/s2-define.webp"><img src="docs/screenshots/explainer/s2-define.webp" alt="Create enrichment task, Define: display name, task ID, custom instructions box" loading="lazy"></a><figcaption><b>Step 2 of 7 · Name the task</b><p>A name, a task id, and optional <b>custom instructions</b> ("in one or two sentences, say what this task should improve"). In run 2 an instruction changed <i>how much</i> Studio wrote, not <i>what kind</i> of thing it wrote. <span class="lbl v">verified</span></p></figcaption></figure>
+<figure class="fpanel" data-i="2"><a class="fimg" href="docs/screenshots/explainer/s3-scope.webp"><img src="docs/screenshots/explainer/s3-scope.webp" alt="Scope: project, context set picker listing our context sets, more BigQuery or Lakehouse resources, knowledge signals for Cloud Storage and glossaries" loading="lazy"></a><figcaption><b>Step 3 of 7 · Choose what to enrich and read</b><p>Pick the context set, then the <b>resources to enrich</b> (BigQuery or Lakehouse tables). <b>Knowledge signals</b> are extra sources it reads but doesn't change: Cloud Storage buckets, folders or files, and glossaries. We gave it one table and a bucket of 9 documents. <span class="lbl v">verified</span></p></figcaption></figure>
+<figure class="fpanel" data-i="3"><a class="fimg" href="docs/screenshots/explainer/s4-external-sources.webp"><img src="docs/screenshots/explainer/s4-external-sources.webp" alt="External sources: source configuration file, Google Workspace (Drive, Docs, Sheets, Slides), Atlassian (Confluence, Jira), GitHub (repositories and READMEs), Microsoft (SharePoint), each with Set up" loading="lazy"></a><figcaption><b>Step 4 of 7 · Connect external sources</b><p>Same page, further down: <b>Google Workspace</b> (Drive, Docs, Sheets, Slides), <b>Atlassian</b> (Confluence, Jira), <b>GitHub</b> (repositories, READMEs) and <b>Microsoft</b> (SharePoint), each with <i>Set up</i>, or one Cloud Storage YAML file for all of them. Seen, <b>not tried</b>. <span class="lbl v">verified</span> (the options)</p></figcaption></figure>
+<figure class="fpanel" data-i="4"><a class="fimg" href="docs/screenshots/explainer/s5-improve.webp"><img src="docs/screenshots/explainer/s5-improve.webp" alt="Improve: evaluation set and curation set files, enable auto-publish checkbox, self-learning toggle" loading="lazy"></a><figcaption><b>Step 5 of 7 · Add a test and choose publishing</b><p><b>Evaluation set</b>: questions with known-good SQL, to score the change. <b>Curation set</b>: questions to tune on. <b>Auto-publish</b> off means a person reviews every change. We used 12 questions; auto-publish and self-learning off. <span class="lbl v">verified</span></p></figcaption></figure>
+<figure class="fpanel" data-i="5"><a class="fimg" href="docs/screenshots/explainer/s6-run.webp"><img src="docs/screenshots/explainer/s6-run.webp" alt="Run: user service account picker, trigger, notifications, Create button" loading="lazy"></a><figcaption><b>Step 6 of 7 · Choose who it runs as</b><p>A <b>service account</b> reads the sources and writes the context set. Run on demand or on a schedule; email a report after each run. Creating the task took about 4.5 minutes with no progress shown. <span class="lbl v">verified</span></p></figcaption></figure>
+<figure class="fpanel" data-i="6"><a class="fimg" href="docs/screenshots/explainer/s7-needs-review.webp"><img src="docs/screenshots/explainer/s7-needs-review.webp" alt="Jobs tab: the run with status Needs review, 29 min 12 sec, 104K tokens" loading="lazy"></a><figcaption><b>Step 7 of 7 · Wait for review</b><p>Run 1 took 29 minutes and 104K tokens and ended as <b>"Needs review"</b>, not "Succeeded". Nothing is published yet: a person reviews it (<a href="#review-studio">part 3</a>). <span class="lbl v">verified</span></p></figcaption></figure>
+<div class="fnav"><button type="button" data-d="-1">← Back</button><span class="fpos"></span><button type="button" data-d="1">Next →</button></div>
+</div>
 <figure>
 <svg viewBox="0 0 360 318" role="img" aria-labelledby="whereT">
 <title id="whereT">Studio wrote nothing on the BigQuery table card (0 column descriptions, 0 sensitivity fields, 0 glossary terms) and wrote 7 or 8 pages in the context set, linked to the table</title>
@@ -632,12 +671,14 @@ Studio writes <b>pages beside the table, not fields on it</b>: no column descrip
 <figcaption>The four routes we used, and where the check happens. Only change requests are enforced by the catalog itself; a git review only works if you also limit who can run <code>kcmd push</code>. <span class="lbl v">verified</span></figcaption>
 </figure>
 
-<h3 id="review-studio" class="way" style="--c:var(--st)">Studio's review screen (in the console (Google Cloud web UI))</h3>
+<h3 id="review-studio" class="way" style="--c:var(--st)">Studio's review screen, in the Google Cloud web console</h3>
 <p>A Studio run ends as <b>"Needs review"</b>, not "Succeeded". Its pages wait in a <b>change request</b> until a person approves. Auto-publish is off by default; turning it on publishes changes that pass a quality score without a person. <span class="lbl v">verified</span></p>
-<div class="shots">
-<figure><a href="docs/screenshots/03-studio/25-run-review-proposals.webp"><img src="docs/screenshots/03-studio/25-run-review-proposals.webp" alt="Studio run details: 9 proposals grouped as document entries, index entries and entry links, each with a checkbox, View proposal, Remove selected and Approve selected" loading="lazy"></a><figcaption><b>1 · The list.</b> Every proposed page, index and link, each with a checkbox: remove some, approve the rest.</figcaption></figure>
-<figure><a href="docs/screenshots/03-studio/28-proposal-viewer-events.webp"><img src="docs/screenshots/03-studio/28-proposal-viewer-events.webp" alt="Proposal viewer, 2 of 8: the events table page with a confidence score of 86%, Changes and Preview buttons, an edit pencil and Remove proposal" loading="lazy"></a><figcaption><b>2 · One page.</b> Step through "2 of 8" like files in a pull request: raw changes or rendered preview, a confidence score, an edit pencil.</figcaption></figure>
-<figure><a href="docs/screenshots/03-studio/30-approved-applying-changes.webp"><img src="docs/screenshots/03-studio/30-approved-applying-changes.webp" alt="Run overview after approval: status Approved, applying changes; evaluation baseline 67% to projected 100%; 8 approved, 0 rejected" loading="lazy"></a><figcaption><b>3 · Approved.</b> The test score before approval (67% → projected 100% on our 12 questions), then "8 approved, 0 rejected".</figcaption></figure>
+<div class="fview" id="flow-review" aria-label="Studio review, step by step">
+<ol class="ftabs"><li><button type="button" data-i="0"><span>1</span>See every proposal</button></li><li><button type="button" data-i="1"><span>2</span>Read each page</button></li><li><button type="button" data-i="2"><span>3</span>Approve and publish</button></li></ol>
+<figure class="fpanel" data-i="0"><a class="fimg" href="docs/screenshots/explainer/r1-proposals.webp"><img src="docs/screenshots/explainer/r1-proposals.webp" alt="Run details: 9 proposals grouped as document entries, index entries and entry links, each with a checkbox, View proposal, Remove selected, Approve selected" loading="lazy"></a><figcaption><b>Step 1 of 3 · See every proposal</b><p>Every proposed page, index and link, each with a checkbox: remove some, approve the rest.</p></figcaption></figure>
+<figure class="fpanel" data-i="1"><a class="fimg" href="docs/screenshots/explainer/r2-viewer.webp"><img src="docs/screenshots/explainer/r2-viewer.webp" alt="Proposal viewer 2 of 8: the events table page, confidence 86%, Changes and Preview, edit pencil, Remove proposal" loading="lazy"></a><figcaption><b>Step 2 of 3 · Read each page</b><p>Step through "2 of 8" like files in a pull request: raw changes or rendered preview, a confidence score, an edit pencil.</p></figcaption></figure>
+<figure class="fpanel" data-i="2"><a class="fimg" href="docs/screenshots/explainer/r3-approved.webp"><img src="docs/screenshots/explainer/r3-approved.webp" alt="Run overview after approval: status Approved, applying changes; evaluation baseline 67% to projected 100%; 8 approved, 0 rejected" loading="lazy"></a><figcaption><b>Step 3 of 3 · Approve and publish</b><p>The test score before approval (67% → projected 100% on our 12 questions), then "8 approved, 0 rejected". Pages went live about 2 seconds later.</p></figcaption></figure>
+<div class="fnav"><button type="button" data-d="-1">← Back</button><span class="fpos"></span><button type="button" data-d="1">Next →</button></div>
 </div>
 <ul>
 <li><b>What we did:</b> removed one page (<code>pitfalls</code>, whose SQL contradicted its own text), approved the other 8. Pages went live about 2 seconds after approval. <span class="lbl v">verified</span></li>
@@ -839,6 +880,15 @@ x-kcmd:
   set(saved);
   bs.forEach(function(b){b.addEventListener('click',function(){set(b.getAttribute('data-t'));});});
 })();
+</script>
+<script>
+document.querySelectorAll('.fview').forEach(function(v){
+  var tabs=[].slice.call(v.querySelectorAll('.ftabs button')),ps=[].slice.call(v.querySelectorAll('.fpanel')),pos=v.querySelector('.fpos'),nav=v.querySelectorAll('.fnav button'),cur=0;
+  function go(i){cur=Math.max(0,Math.min(ps.length-1,i));ps.forEach(function(p,j){p.classList.toggle('on',j===cur)});tabs.forEach(function(t,j){t.setAttribute('aria-selected',j===cur?'true':'false')});pos.textContent=(cur+1)+' / '+ps.length;nav[0].disabled=cur===0;nav[1].disabled=cur===ps.length-1;}
+  tabs.forEach(function(t,j){t.addEventListener('click',function(){go(j)})});
+  nav.forEach(function(b){b.addEventListener('click',function(){go(cur+(+b.getAttribute('data-d')))})});
+  v.classList.add('js');go(0);
+});
 </script>
 </body>
 </html>
