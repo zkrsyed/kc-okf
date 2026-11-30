@@ -91,7 +91,9 @@ th{font-weight:650;background:var(--soft)}
 .good{color:var(--ok)}
 nav.toc{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 14px;margin:16px 0;font-size:.92rem}
 nav.toc ol{margin:4px 0;padding-left:22px}
-.theme{position:fixed;top:10px;right:10px;z-index:5;font-size:.8rem;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:999px;padding:4px 10px;cursor:pointer}
+.theme{position:fixed;top:10px;right:10px;z-index:5;display:flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:2px;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.theme button{font:inherit;font-size:.78rem;background:none;color:var(--muted);border:0;border-radius:999px;padding:4px 10px;cursor:pointer}
+.theme button[aria-pressed="true"]{background:var(--kc);color:var(--bg);font-weight:650}
 /* svg */
 svg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;fill:var(--fg)}
 svg .t{font-size:12px}
@@ -114,7 +116,7 @@ svg .life{stroke:var(--line);stroke-width:1.5;stroke-dasharray:3 3}
 </style>
 </head>
 <body>
-<button class="theme" id="themeBtn" type="button" aria-label="Switch light or dark theme">◐ theme</button>
+<div class="theme" role="group" aria-label="Theme"><button type="button" data-t="auto">Auto</button><button type="button" data-t="light">☀ Light</button><button type="button" data-t="dark">☾ Dark</button></div>
 <header class="top">
 <h1>Knowledge context: who writes it, where it lives, how it's read</h1>
 <p class="lead">Knowledge Catalog, Knowledge Studio, the Knowledge Catalog MCP server, kcmd and OKF, explained with the GA4 and Citi Bike examples we actually ran. <b>Knowledge context</b> is one thing that steers two audiences: <b>agents</b> (which SQL they write) and <b>people</b> (what they read in the console and what they approve).</p>
@@ -632,13 +634,15 @@ x-kcmd:
 </main>
 <script>
 (function(){
-  var r=document.documentElement,b=document.getElementById('themeBtn'),k='kc-theme';
-  try{var s=localStorage.getItem(k);if(s)r.setAttribute('data-theme',s);}catch(e){}
-  b.addEventListener('click',function(){
-    var cur=r.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
-    var n=cur==='dark'?'light':'dark';r.setAttribute('data-theme',n);
-    try{localStorage.setItem(k,n);}catch(e){}
-  });
+  var r=document.documentElement,k='kc-theme',bs=document.querySelectorAll('.theme button');
+  function set(t){
+    if(t==='light'||t==='dark')r.setAttribute('data-theme',t);else{r.removeAttribute('data-theme');t='auto';}
+    bs.forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-t')===t?'true':'false');});
+    try{localStorage.setItem(k,t);}catch(e){}
+  }
+  var saved='auto';try{saved=localStorage.getItem(k)||'auto';}catch(e){}
+  set(saved);
+  bs.forEach(function(b){b.addEventListener('click',function(){set(b.getAttribute('data-t'));});});
 })();
 </script>
 </body>
