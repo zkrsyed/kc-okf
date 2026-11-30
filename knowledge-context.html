@@ -110,6 +110,7 @@ nav.toc ol{margin:4px 0;padding-left:22px}
 .parts a span{display:inline-flex;width:22px;height:22px;border-radius:50%;background:var(--c);color:var(--bg);font-weight:700;font-size:.8rem;align-items:center;justify-content:center;margin-right:6px}
 .parts a b{font-size:.95rem}.parts a small{display:block;color:var(--muted);font-size:.78rem;margin-top:2px}
 h2.part{border-top:4px solid var(--c);margin-top:56px}
+details.sec h2.part{margin-top:0}
 h2.part .n{display:inline-flex;width:30px;height:30px;border-radius:50%;background:var(--c);color:var(--bg);align-items:center;justify-content:center;font-size:1rem;font-weight:700;margin-right:10px;vertical-align:2px}
 .tools{display:grid;grid-template-columns:1fr;gap:10px;margin:12px 0}
 @media(min-width:620px){.tools{grid-template-columns:1fr 1fr}}
@@ -125,9 +126,22 @@ h3.way{font-size:1.2rem;margin:40px 0 8px;padding-left:10px;border-left:5px soli
 .wayjump a{--c:var(--muted);text-decoration:none;color:var(--fg);border:1px solid var(--line);border-left:4px solid var(--c);border-radius:8px;padding:4px 10px;font-size:.88rem;background:var(--card)}
 .waycard{--c:var(--muted);display:grid;grid-template-columns:1fr;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:.9rem}
 .waycard>div>span:first-child{display:block;font-size:.7rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--c)}
-details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:12px 0;font-size:.92rem}
-details summary{cursor:pointer;font-weight:650;color:var(--muted)}
-details[open] summary{margin-bottom:6px}
+details:not(.sec){background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:12px 0;font-size:.92rem}
+details:not(.sec) summary{cursor:pointer;font-weight:650;color:var(--muted)}
+details:not(.sec)[open] summary{margin-bottom:6px}
+details.sec{margin:14px 0}
+details.sec>summary{list-style:none;cursor:pointer}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary h2.part{display:flex;align-items:center;gap:0;margin:0;padding:14px 14px 14px 12px;background:var(--card);border:1px solid var(--line);border-top:4px solid var(--c);border-radius:10px}
+details.sec[open]>summary h2.part{border-radius:10px 10px 0 0;margin-bottom:8px}
+details.sec>summary h2.part .tt{flex:1;display:flex;flex-direction:column}
+details.sec>summary h2.part small{font-size:.82rem;font-weight:400;color:var(--muted);margin-top:2px}
+details.sec>summary .chev{width:12px;height:12px;border-right:2.5px solid var(--muted);border-bottom:2.5px solid var(--muted);transform:rotate(45deg);margin:0 8px 6px 12px;transition:transform .15s}
+details.sec[open]>summary .chev{transform:rotate(-135deg);margin-bottom:-6px}
+details.sec>summary:hover h2.part{background:var(--soft)}
+details.sec>summary:focus-visible{outline:2px solid var(--c);outline-offset:2px;border-radius:10px}
+.secbar{display:flex;gap:8px;justify-content:flex-end;margin:24px 0 0}
+.secbar button{font:inherit;font-size:.8rem;background:var(--card);color:var(--muted);border:1px solid var(--line);border-radius:8px;padding:4px 10px;cursor:pointer}
 .chips-wrap{margin:12px 0}
 /* step viewer */
 .fh{font-size:1rem;margin:22px 0 8px}
@@ -204,7 +218,9 @@ svg .life{stroke:var(--line);stroke-width:1.5;stroke-dasharray:3 3}
 <main>
 
 <!-- ================= PART 1 ================= -->
-<h2 id="tools" class="part" style="--c:var(--kc)"><span class="n">1</span>The toolbox</h2>
+<div class="secbar"><button type="button" data-all="1">Open all parts</button><button type="button" data-all="0">Close all parts</button></div>
+<details class="sec" id="tools" style="--c:var(--kc)" open>
+<summary><h2 class="part"><span class="n">1</span><span class="tt">The toolbox<small>what each tool is, the overview picture, the catalog's words</small></span><span class="chev" aria-hidden="true"></span></h2></summary>
 <p>One picture first. Context goes <b>in</b> one of three ways, gets <b>reviewed</b> (or not), lives in <b>one</b> catalog, and is <b>used</b> by people and agents.</p>
 
 <figure class="wide">
@@ -394,8 +410,10 @@ svg .life{stroke:var(--line);stroke-width:1.5;stroke-dasharray:3 3}
 </tbody></table></div>
 <p class="more">📄 <b>In the detailed report:</b> <a href="report.html#concepts">Concepts in plain words</a> has more terms with the same analogies.</p>
 
+</details>
 <!-- ================= PART 2 ================= -->
-<h2 id="in" class="part" style="--c:var(--st)"><span class="n">2</span>Ways in: three ways to fill the catalog</h2>
+<details class="sec" id="in" style="--c:var(--st)">
+<summary><h2 class="part"><span class="n">2</span><span class="tt">Ways in: three ways to fill the catalog<small>by hand, Knowledge Studio, local agent + files</small></span><span class="chev" aria-hidden="true"></span></h2></summary>
 <p>Each way works on its own. You can also mix them on the same table (part 5). Every way is laid out the same: <b>when to pick it</b>, <b>the steps</b>, <b>where it lands</b>, <b>watch out</b>.</p>
 <div class="wayjump"><a href="#way-a">A · By hand</a><a href="#way-b" style="--c:var(--st)">B · Studio</a><a href="#way-c" style="--c:var(--fl)">C · Local agent + files</a></div>
 
@@ -613,8 +631,10 @@ Studio writes <b>pages beside the table, not fields on it</b>: no column descrip
 <p class="more">📄 <b>In the detailed report:</b> <a href="report.html#step-2">Step 2 · kcagent</a>, <a href="report.html#step-2-how">how kcagent works</a>, <a href="report.html#step-4">Step 4 · OKF and playbooks</a>.</p>
 
 <!-- ================= PART 3 ================= -->
+</details>
 <!-- ================= PART 3: REVIEW ================= -->
-<h2 id="review" class="part" style="--c:var(--rv)"><span class="n">3</span>Review: who checks it before people and agents use it</h2>
+<details class="sec" id="review" style="--c:var(--rv)">
+<summary><h2 class="part"><span class="n">3</span><span class="tt">Review: who checks it before people and agents use it<small>change requests, git, and the route with no review</small></span><span class="chev" aria-hidden="true"></span></h2></summary>
 <p>Agents act on whatever is in the catalog, so someone should check context before it's published. Each way in has a different gate, and one route has none.</p>
 <div class="callout bad"><b>Does a manual push show up for review? No.</b><code>kcmd push</code>, <code>gcloud</code> and <code>bq update</code> write straight to the catalog. We listed the change requests before and after a <code>kcmd push</code>: still only Studio's one request, nothing new. After kcagent's text was pushed, the console (Google Cloud web UI) showed it as the table's overview with an Edit button and no sign a machine wrote it. <span class="lbl v">verified</span></div>
 <figure class="wide">
@@ -699,7 +719,9 @@ Studio writes <b>pages beside the table, not fields on it</b>: no column descrip
 <div class="callout rv"><b>Our advice: pick one gate and make it the only one</b>Either git pull requests + <code>kcmd push</code> (fast, but the catalog enforces nothing), or change requests (the catalog enforces a two-person rule for API requests). Don't mix them without a rule, because <code>kcmd push</code> silently skips the catalog's review. <a href="report.html#step-6">Our verdict</a></div>
 <p class="more">📄 <b>In the detailed report:</b> <a href="report.html#step-3">Step 3 · Studio</a> (every review screen), <a href="report.html#step-4">Step 4 · OKF and kcmd</a> (push vs change request).</p>
 
-<h2 id="out" class="part" style="--c:var(--mcp)"><span class="n">4</span>Use it: people, command line, agents</h2>
+</details>
+<details class="sec" id="out" style="--c:var(--mcp)">
+<summary><h2 class="part"><span class="n">4</span><span class="tt">Use it: people, command line, agents<small>people in the console or command line; agents live or from files</small></span><span class="chev" aria-hidden="true"></span></h2></summary>
 <p>However the context got in, it's used in four ways: two for people, two for agents. All four read the same published catalog.</p>
 <div class="tbl"><table>
 <thead><tr><th>Who</th><th>How</th><th>Good for</th><th></th></tr></thead>
@@ -803,8 +825,10 @@ x-kcmd:
 </details>
 <p class="more">📄 <b>In the detailed report:</b> <a href="report.html#context-layer">Where OKF fits</a> (all the ways an outside agent reads context), <a href="report.html#step-5">Step 5 · agent test</a>. The hosted MCP server is in <a href="https://github.com/zkrsyed/agent-platform-poc/blob/main/results/03-tools-and-mcp.md">lesson 3</a>, not the report.</p>
 
+</details>
 <!-- ================= PART 4 ================= -->
-<h2 id="choose" class="part" style="--c:var(--fl)"><span class="n">5</span>Choose &amp; combine</h2>
+<details class="sec" id="choose" style="--c:var(--fl)">
+<summary><h2 class="part"><span class="n">5</span><span class="tt">Choose &amp; combine<small>how they fit together, and which to use when</small></span><span class="chev" aria-hidden="true"></span></h2></summary>
 
 <h3>They don't depend on each other</h3>
 <div class="tbl"><table>
@@ -860,6 +884,7 @@ x-kcmd:
 </tbody></table></div>
 <p class="more">📄 <b>In the detailed report:</b> <a href="report.html#step-6">Step 6 · Verdict</a>: capability by capability, plus a checklist for comparing with a home-built context agent.</p>
 
+</details>
 <h2 id="sources">Sources</h2>
 <ul>
 <li>This repo (GA4): <a href="report.html">the detailed report</a>, <a href="https://github.com/zkrsyed/kc-okf/blob/main/AGENTS.md">AGENTS.md</a> (all facts and IDs), <a href="https://github.com/zkrsyed/kc-okf/blob/main/results/02-kcagent.md">kcagent</a>, <a href="https://github.com/zkrsyed/kc-okf/blob/main/results/03-studio.md">Studio run 1</a>, <a href="https://github.com/zkrsyed/kc-okf/blob/main/results/04-okf.md">OKF and kcmd</a>, <a href="https://github.com/zkrsyed/kc-okf/blob/main/results/05-agent.md">agent test</a>, <a href="https://github.com/zkrsyed/kc-okf/blob/main/results/07-studio-run2.md">Studio run 2</a>, <a href="https://github.com/zkrsyed/kc-okf/blob/main/results/03-studio/kcmd-mcp-probe.md">kcmd MCP probe</a>.</li>
@@ -882,6 +907,14 @@ x-kcmd:
 })();
 </script>
 <script>
+(function(){
+  function reveal(id,scroll){var t=id&&document.getElementById(id);if(!t)return;var d=t.closest('details');while(d){d.open=true;d=d.parentElement&&d.parentElement.closest('details');}if(t.tagName==='DETAILS')t.open=true;if(scroll)requestAnimationFrame(function(){t.scrollIntoView({block:'start'});});}
+  document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a)return;var id=decodeURIComponent(a.getAttribute('href').slice(1));if(!id)return;var t=document.getElementById(id);if(!t)return;e.preventDefault();reveal(id,true);history.pushState(null,'','#'+id);});
+  window.addEventListener('hashchange',function(){reveal(decodeURIComponent(location.hash.slice(1)),true)});
+  if(location.hash)reveal(decodeURIComponent(location.hash.slice(1)),true);
+  document.querySelectorAll('.secbar button').forEach(function(b){b.addEventListener('click',function(){var o=b.getAttribute('data-all')==='1';document.querySelectorAll('details.sec').forEach(function(d){d.open=o})})});
+  window.addEventListener('beforeprint',function(){document.querySelectorAll('details').forEach(function(d){d.open=true})});
+})();
 document.querySelectorAll('.fview').forEach(function(v){
   var tabs=[].slice.call(v.querySelectorAll('.ftabs button')),ps=[].slice.call(v.querySelectorAll('.fpanel')),pos=v.querySelector('.fpos'),nav=v.querySelectorAll('.fnav button'),cur=0;
   function go(i){cur=Math.max(0,Math.min(ps.length-1,i));ps.forEach(function(p,j){p.classList.toggle('on',j===cur)});tabs.forEach(function(t,j){t.setAttribute('aria-selected',j===cur?'true':'false')});pos.textContent=(cur+1)+' / '+ps.length;nav[0].disabled=cur===0;nav[1].disabled=cur===ps.length-1;}
