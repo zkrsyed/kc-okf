@@ -6,6 +6,8 @@
 
 **Easiest way to read everything:** open [report.html](report.html) in a browser (download it, or clone the repo; GitHub shows HTML as source). It is one page with all results, commands and diagrams, generated from these markdown files.
 
+**New to these tools?** Open the [visual explainer](https://zkrsyed.github.io/kc-okf/knowledge-context.html) first ([source](knowledge-context.html)): a short visual explainer of Knowledge Catalog, Knowledge Studio, the Knowledge Catalog MCP server, kcmd and OKF, how they fit together, and when to use each (self-contained, works on a phone).
+
 ## Verdict (filled in as steps complete)
 
 | # | Capability | Verdict | Evidence |
@@ -46,6 +48,7 @@ Verdict values: **use Google**, **needs a custom piece**, **combine**.
 | [AGENTS.md](AGENTS.md) | Facts, IDs and file map for AI agents |
 | [results/cloud-resources.md](results/cloud-resources.md) | Every cloud resource created, and how to remove it |
 | [report.html](report.html) | All of the above as one readable page with diagrams. Rebuild with `uv run tools/build_report.py` (needs only `markdown==3.7`, pinned in the script) |
+| [knowledge-context.html](knowledge-context.html) | Visual explainer for coworkers, live at https://zkrsyed.github.io/kc-okf/knowledge-context.html: what each piece is, how they fit, which to use when. Hand-written HTML (not generated) |
 
 ### Labels used for facts
 

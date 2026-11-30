@@ -7,6 +7,7 @@ You're reading the record of a proof of concept (POC) run on 2026-11-22/23. It e
 | Path | What |
 |---|---|
 | `report.html` | Everything below rendered as one page, with screenshots and diagrams (built by `uv run tools/build_report.py`) |
+| `knowledge-context.html` | Hand-written visual explainer (not generated): Knowledge Catalog by hand, the KC MCP server, Studio, aspects, OKF and kcmd, when to use each. Uses facts from here and from `zkrsyed/agent-platform-poc` lessons 3, 5 and 26 (Citi Bike) |
 | `docs/start-here.md` | Two-minute summary and reading guide |
 | `results/0N-*.md` | What happened in step N, with evidence; `results/0N-*/` holds raw outputs |
 | `poc/0N-*/README.md` | Exact commands for step N |
