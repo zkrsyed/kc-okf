@@ -91,6 +91,8 @@ th{font-weight:650;background:var(--soft)}
 .good{color:var(--ok)}
 nav.toc{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 14px;margin:16px 0;font-size:.92rem}
 nav.toc ol{margin:4px 0;padding-left:22px}
+.more{font-size:.88rem;margin:18px 0 0;padding:8px 12px;border:1px dashed var(--line);border-radius:8px;color:var(--muted)}
+.more a{font-weight:600}
 .theme{position:fixed;top:10px;right:10px;z-index:5;display:flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:2px;box-shadow:0 1px 4px rgba(0,0,0,.12)}
 .theme button{font:inherit;font-size:.78rem;background:none;color:var(--muted);border:0;border-radius:999px;padding:4px 10px;cursor:pointer}
 .theme button[aria-pressed="true"]{background:var(--kc);color:var(--bg);font-weight:650}
@@ -120,7 +122,7 @@ svg .life{stroke:var(--line);stroke-width:1.5;stroke-dasharray:3 3}
 <header class="top">
 <h1>Knowledge context: who writes it, where it lives, how it's read</h1>
 <p class="lead">Knowledge Catalog, Knowledge Studio, the Knowledge Catalog MCP server, kcmd and OKF, explained with the GA4 and Citi Bike examples we actually ran. <b>Knowledge context</b> is one thing that steers two audiences: <b>agents</b> (which SQL they write) and <b>people</b> (what they read in the console and what they approve).</p>
-<p class="src">Every claim has a label: <span class="lbl v">verified</span> we ran it and saw it · <span class="lbl d">docs</span> from Google's docs, a spec or a README · <span class="lbl g">guess</span> not checked. Runs: 2026-11-22 to 2026-11-28, Knowledge Studio in Preview, kcmd 0.2.5. Two repos: this one (GA4) and <a href="https://github.com/zkrsyed/agent-platform-poc">agent-platform-poc</a> (the agent lessons and Citi Bike).</p>
+<p class="src">Every claim has a label: <span class="lbl v">verified</span> we ran it and saw it · <span class="lbl d">docs</span> from Google's docs, a spec or a README · <span class="lbl g">guess</span> not checked. Runs: 2026-11-22 to 2026-11-28, Knowledge Studio in Preview, kcmd 0.2.5. This page is the visual overview; the <a href="report.html">detailed report</a> has every step, command and screenshot, and each chapter below links to its part. Two repos: this one (GA4) and <a href="https://github.com/zkrsyed/agent-platform-poc">agent-platform-poc</a> (the agent lessons and Citi Bike).</p>
 </header>
 <main>
 
@@ -220,6 +222,8 @@ svg .life{stroke:var(--line);stroke-width:1.5;stroke-dasharray:3 3}
 
 <div class="callout"><b>The one idea</b>These are not competing products. Each does one job: the catalog <b>stores</b>, Studio and kcagent <b>write</b>, OKF is the <b>file format</b>, kcmd <b>syncs</b>, the MCP server <b>serves</b>. Before building a tool, find which job it does and look at the Google piece for that job.</div>
 
+<p class="more">📄 <b>In the detailed report:</b> <a href="report.html#start">Start here</a>: the two-minute summary of everything we ran.</p>
+
 <!-- ============ 1 WORDS ============ -->
 <h2 id="words"><span class="n">1</span>The words: entry, entry group, aspect, link</h2>
 <p>The catalog has its own vocabulary. Here is how the words nest, with the real names from our GA4 project.</p>
@@ -284,6 +288,8 @@ svg .life{stroke:var(--line);stroke-width:1.5;stroke-dasharray:3 3}
 </tbody></table></div>
 <p class="src">From <a href="https://github.com/zkrsyed/kc-okf/blob/main/docs/concepts.md">docs/concepts.md</a>. The later chapters use these words.</p>
 
+<p class="more">📄 <b>In the detailed report:</b> <a href="report.html#concepts">Concepts in plain words</a>: more terms (task, run, knowledge signal, tracer fact) with the same analogies.</p>
+
 <!-- ============ 2 MANUAL ============ -->
 <h2 id="manual"><span class="n">2</span>Knowledge Catalog by hand</h2>
 <p><b>Before:</b> when a table lands in BigQuery, the card appears by itself with column names and types. Everything else is empty: overview, column descriptions, keys, glossary terms. Catalog search also doesn't find tables in other projects. <span class="lbl v">verified</span> <a class="src" href="https://github.com/zkrsyed/kc-okf/blob/main/results/01-inspect.md">GA4, step 1</a></p>
@@ -298,6 +304,8 @@ svg .life{stroke:var(--line);stroke-width:1.5;stroke-dasharray:3 3}
 </ol>
 
 <div class="callout"><b>Descriptions belong in BigQuery</b>The card mirrors them, and other tools (Gemini in BigQuery, catalog search) read them. But a <code>CREATE TABLE … AS SELECT</code> copy drops them, so in a workspace where tables get replaced they're fragile. Pages in a context set live apart from the table. <span class="lbl v">verified</span></div>
+
+<p class="more">📄 <b>In the detailed report:</b> <a href="report.html#step-1">Step 1 · Inspect the catalog</a>: the empty GA4 card, with screenshots. The Citi Bike layers are in <a href="https://github.com/zkrsyed/agent-platform-poc/blob/main/results/26-context-layers.md">lesson 26</a> (not in the report).</p>
 
 <!-- ============ 3 MCP ============ -->
 <h2 id="mcp"><span class="n">3</span>How an agent reads it: the KC MCP server</h2>
@@ -354,6 +362,8 @@ svg .life{stroke:var(--line);stroke-width:1.5;stroke-dasharray:3 3}
 <p class="src">Characters returned. Steps 1–3 measured with <code>gcloud dataplex context lookup</code>, which returns the same text plus a ~260-character wrapper (step 3 was 4,118 by MCP). <span class="lbl v">verified</span></p>
 
 <div class="callout"><b>A rule in a column description was not enough</b>With only descriptions, the agent saw "PERSONAL data: aggregate only" on <code>birth_year</code> and still answered a per-station, per-day age question. With the same rule also in a linked page and a view, it refused and gave the allowed monthly aggregate. <span class="lbl v">verified</span> (one run each, 4 questions)</div>
+
+<p class="more">📄 <b>In the detailed report:</b> The report has no chapter on Google's hosted MCP server (that's <a href="https://github.com/zkrsyed/agent-platform-poc/blob/main/results/03-tools-and-mcp.md">lesson 3</a>). For the other ways an agent reads context (files, kcmd MCP, REST API) see <a href="report.html#context-layer">Where OKF fits</a>.</p>
 
 <!-- ============ 4 STUDIO ============ -->
 <h2 id="studio"><span class="n">4</span>Knowledge Studio: the enrichment agent</h2>
@@ -446,6 +456,8 @@ svg .life{stroke:var(--line);stroke-width:1.5;stroke-dasharray:3 3}
 <h3>Did the pages help?</h3>
 <p>A local agent answered 15 GA4 questions, scored against golden SQL in BigQuery: <b>6/15 with schema only → 10–12/15 with Studio's pages</b>, and the 3 held-out policy questions went from <b>0/3 to 3/3</b>. <span class="lbl v">verified</span> <a class="src" href="https://github.com/zkrsyed/kc-okf/blob/main/results/05-agent.md">step 5</a>, <a class="src" href="https://github.com/zkrsyed/kc-okf/blob/main/results/07-studio-run2.md">step 7</a></p>
 
+<p class="more">📄 <b>In the detailed report:</b> <a href="report.html#step-3">Step 3 · Studio run 1</a> (setup, logs, every proposal, screenshots), <a href="report.html#step-7">Step 7 · Studio run 2</a>, and <a href="report.html#step-5">Step 5 · Agent test</a> (the 15 questions and scores).</p>
+
 <!-- ============ 5 ASPECTS ============ -->
 <h2 id="aspects"><span class="n">5</span>Aspects, the thread through all of it</h2>
 <p>An <b>aspect type</b> is a blueprint. An <b>aspect</b> is one filled-in copy, attached to a table or to one column. Our hand-made example on Citi Bike:</p>
@@ -495,6 +507,8 @@ svg .life{stroke:var(--line);stroke-width:1.5;stroke-dasharray:3 3}
 <p class="src"><span class="lbl v">verified</span> <a href="https://github.com/zkrsyed/kc-okf/blob/main/results/02-kcagent.md">step 2</a>, <a href="https://github.com/zkrsyed/kc-okf/blob/main/results/04-okf.md">step 4</a>, <a href="https://github.com/zkrsyed/agent-platform-poc/blob/main/results/26-context-layers.md">lesson 26</a></p>
 
 <div class="callout"><b>So what are aspects for?</b>Mainly <b>people and governance</b>: the console, search, audits, access rules. What an agent needs on every question belongs in descriptions or a linked page, where <code>lookup_context</code> picks it up. <span class="lbl v">verified</span> on Citi Bike · that this holds in general is a <span class="lbl g">guess</span></div>
+
+<p class="more">📄 <b>In the detailed report:</b> <a href="report.html#concepts">Concepts</a> (aspect, aspect type) and <a href="report.html#step-4">Step 4</a> (the push that failed without the <code>document</code> aspect).</p>
 
 <!-- ============ 6 OKF ============ -->
 <h2 id="okf"><span class="n">6</span>OKF and kcmd: context as files</h2>
@@ -600,6 +614,8 @@ x-kcmd:
 </ol>
 <p class="src">Our lesson-5 server reads the catalog <b>live</b>, not files, because a copy drifts once someone approves a change <span class="lbl v">verified</span>. A files-backed version would be a small change <span class="lbl g">guess</span>. Files vs MCP: same accuracy; MCP used about 3× the tokens in step 5 and about 1.25× in step 7 <span class="lbl v">verified</span>.</p>
 
+<p class="more">📄 <b>In the detailed report:</b> <a href="report.html#step-4">Step 4 · OKF and playbooks</a>, <a href="report.html#context-layer">Where OKF fits</a>, <a href="report.html#step-2">Step 2 · kcagent</a> and <a href="report.html#step-2-how">how kcagent works</a>.</p>
+
 <!-- ============ 7 WHEN ============ -->
 <h2 id="when"><span class="n">7</span>Which to use when</h2>
 <div class="tbl"><table>
@@ -623,6 +639,8 @@ x-kcmd:
 <tr><td>A context-writing agent</td><td>Studio (hosted, with eval and review) and kcagent (open source)</td><td>Structured output: neither filled column fields or glossary terms for us</td></tr>
 </tbody></table></div>
 <p class="src">The left column describes kinds of tools; the right column is what this POC observed. Nothing here covers lineage or many tables.</p>
+
+<p class="more">📄 <b>In the detailed report:</b> <a href="report.html#step-6">Step 6 · Verdict</a>: capability by capability, plus a checklist for comparing with a home-built context agent.</p>
 
 <!-- ============ SOURCES ============ -->
 <h2 id="sources"><span class="n">8</span>Sources</h2>

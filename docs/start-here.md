@@ -8,6 +8,8 @@
 - **kcagent**: Google's open-source sample agent
 - **OKF**: the Open Knowledge Format
 
+**Prefer pictures?** The [visual explainer](../knowledge-context.html) shows what each piece is, how they fit together and when to use each, with diagrams; it links back to the matching sections here. This report is the detailed, step-by-step record.
+
 Everything ran on a copy of Google's public GA4 e-commerce sample (`bigquery-public-data.ga4_obfuscated_sample_ecommerce`), in a throwaway project. No work data and no secrets.
 
 **Who it's for.** A person who wants the story (read top to bottom), and an AI agent that needs the facts. For the agent, [For AI agents](../AGENTS.md) has every ID, number and file in one place.

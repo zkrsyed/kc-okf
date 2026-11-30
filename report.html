@@ -50,7 +50,7 @@ main section>h1:first-of-type{border-bottom:2px solid var(--accent);padding-bott
 @media (max-width:860px){.layout{grid-template-columns:1fr}nav{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)}main{padding:16px}}
 </style></head>
 <body id="top"><div class="layout">
-<nav><h1>Knowledge Catalog, Studio &amp; OKF POC</h1><div class="meta">Generated 2026-11-24 16:11 from the repo's markdown. Edit the .md files, then run <code>uv run tools/build_report.py</code>.</div>
+<nav><h1>Knowledge Catalog, Studio &amp; OKF POC</h1><div class="meta">Generated 2026-11-30 11:47 from the repo's markdown. Edit the .md files, then run <code>uv run tools/build_report.py</code>.</div>
 <ol><li class="grp">Orientation</li>
 <li><a href="#start">Start here</a></li>
 <li><a href="#concepts">Concepts in plain words</a></li>
@@ -85,6 +85,7 @@ main section>h1:first-of-type{border-bottom:2px solid var(--accent);padding-bott
 <li><strong>kcagent</strong>: Google's open-source sample agent</li>
 <li><strong>OKF</strong>: the Open Knowledge Format</li>
 </ul>
+<p><strong>Prefer pictures?</strong> The <a href="knowledge-context.html">visual explainer</a> shows what each piece is, how they fit together and when to use each, with diagrams; it links back to the matching sections here. This report is the detailed, step-by-step record.</p>
 <p>Everything ran on a copy of Google's public GA4 e-commerce sample (<code>bigquery-public-data.ga4_obfuscated_sample_ecommerce</code>), in a throwaway project. No work data and no secrets.</p>
 <p><strong>Who it's for.</strong> A person who wants the story (read top to bottom), and an AI agent that needs the facts. For the agent, <a href="#agents">For AI agents</a> has every ID, number and file in one place.</p>
 <figure class="diagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
@@ -3309,6 +3310,10 @@ KC_RUNS_DIR=results/07-studio-run2/agent uv run python -W ignore score.py
 <tr>
 <td><code>report.html</code></td>
 <td>Everything below rendered as one page, with screenshots and diagrams (built by <code>uv run tools/build_report.py</code>)</td>
+</tr>
+<tr>
+<td><code>knowledge-context.html</code></td>
+<td>Hand-written visual explainer (not generated): Knowledge Catalog by hand, the KC MCP server, Studio, aspects, OKF and kcmd, when to use each. Uses facts from here and from <code>zkrsyed/agent-platform-poc</code> lessons 3, 5 and 26 (Citi Bike)</td>
 </tr>
 <tr>
 <td><code>docs/start-here.md</code></td>
